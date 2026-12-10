@@ -26,7 +26,7 @@ The opt-in mapping file is UTF-8 JSON, version 1, with a `mappings` object. Each
 
 ## Current implementation boundary
 
-The current feature branch connects the mapping validator to the existing synchronizer CLI through `--mapping-file`, adds mapped-mode lock metadata, preserves legacy snapshot locks (an absent `snapshot.layout` is interpreted as `snapshot`), and adds workflow-level and schema-compatibility tests. The default snapshot flow remains unchanged. GitHub Actions run #20 passed the full test suite and JSON Schema compatibility tests on Python 3.10, 3.11 and 3.12. The PR remains Draft pending independent maintainer review.
+The current feature branch connects the mapping validator to the existing synchronizer CLI through `--mapping-file`, adds mapped-mode lock metadata, preserves legacy snapshot locks (an absent `snapshot.layout` is interpreted as `snapshot`), and adds workflow-level and schema-compatibility tests. The default snapshot flow remains unchanged. GitHub Actions run #25 passed the full test suite and JSON Schema compatibility tests on Python 3.10, 3.11 and 3.12. A follow-up change preserves stale mapped entries in the lock manifest; its validation run is tracked separately in the pull request. The PR remains Draft pending independent maintainer review.
 
 ## Required follow-up
 
