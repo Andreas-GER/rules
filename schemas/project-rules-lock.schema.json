@@ -128,7 +128,40 @@
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "layout": {
+                "const": "mapped"
+              }
+            },
+            "required": [
+              "layout"
+            ]
+          },
+          "then": {
+            "required": [
+              "layout",
+              "mapping_file",
+              "mapping_sha256"
+            ],
+            "properties": {
+              "preserve_source_directory_structure": {
+                "const": false
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "preserve_source_directory_structure": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
     },
     "update_policy": {
       "type": "object",
