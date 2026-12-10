@@ -41,6 +41,7 @@ def base_lock():
     }
 
 class LockSchemaTests(unittest.TestCase):
+    """Protect backwards compatibility and mapped-mode lock invariants."""
     def setUp(self):
         self.validator = Draft202012Validator(SCHEMA)
 
