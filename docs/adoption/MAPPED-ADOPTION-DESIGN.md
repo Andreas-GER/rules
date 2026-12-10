@@ -1,6 +1,6 @@
 # Explicit mapped adoption – implementation design
 
-**Status:** Draft implementation foundation  
+**Status:** Draft integrated implementation; verification pending  
 **Issue:** [#4](https://github.com/Andreas-GER/rules/issues/4)  
 **Compatibility:** Existing pinned-snapshot mode remains the default and is not changed by this foundation.
 
@@ -26,7 +26,7 @@ The opt-in mapping file is UTF-8 JSON, version 1, with a `mappings` object. Each
 
 ## Current implementation boundary
 
-This change introduces isolated mapping-document validation, path safety and content classification primitives with offline unit tests. It does **not yet** connect these primitives to the existing synchronizer CLI or lock schema. That integration is a separate required implementation step; do not describe mapped synchronization as production-ready until it is complete and tested.
+The current feature branch connects the mapping validator to the existing synchronizer CLI through `--mapping-file`, adds mapped-mode lock metadata, preserves legacy snapshot locks (an absent `snapshot.layout` is interpreted as `snapshot`), and adds workflow-level tests. The default snapshot flow remains unchanged. This is still a draft until the complete offline test suite and schema validation have actually been executed.
 
 ## Required follow-up
 
