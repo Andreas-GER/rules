@@ -32,7 +32,7 @@ def load_mapping_document(raw: str) -> dict[str, str]:
         doc = json.loads(raw, object_pairs_hook=reject_duplicate_keys)
     except (json.JSONDecodeError, MappingError) as exc:
         raise MappingError(f"invalid mapping JSON: {exc}") from exc
-    if not isinstance(doc, dict) or set(doc) != {"version", "mappings"} or doc["version"] != 1:
+    if not isinstance(doc, dict) or set(doc) != {"version", "mappings"} or type(doc["version"]) is not int or doc["version"] != 1:
         raise MappingError("mapping document must contain version 1 and mappings only")
     if not isinstance(doc["mappings"], dict) or not doc["mappings"]:
         raise MappingError("mappings must be a non-empty object")
