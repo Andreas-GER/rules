@@ -11,3 +11,11 @@ All notable changes to this repository are recorded here.
 - Added repository-level `AGENTS.md` and onboarding README.
 - Excluded ProjectOps product requirements, roadmap/status, prototype implementation instructions, project-specific decisions and confidential records.
 - Initial imported source: `Andreas-GER/ProjectOps-AI-Studio` and reusable governance from `Andreas-GER/ProjectOps`.
+
+## 2026-12-10 — Project adoption and synchronization baseline
+
+- Added a safe, pinned local-snapshot adoption model for new and existing project repositories.
+- Added root AGENTS.md, lock manifest and local overrides templates.
+- Documented immutable commit pinning, conflict handling, reviewable updates and safeguards against overwriting project instructions.
+- Documented compatibility with manually synchronized Google AI Studio/GitHub workflows.
+- Added a repeatable update checklist; automatic merging and direct writes to project default branches are explicitly disallowed.
