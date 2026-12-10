@@ -162,7 +162,11 @@ def load_lock(root: Path) -> dict[str, Any] | None:
         data = json.loads(lock_file.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise SyncError(f"Cannot read existing lock file {lock_file}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise SyncError("Existing lock file root must be a JSON object.")
     source = data.get("rules_source", {})
+    if not isinstance(source, dict):
+        raise SyncError("Existing lock file has invalid rules_source metadata.")
     if source.get("repository") != REPOSITORY_URL:
         raise SyncError("Existing lock file points to a different rules repository.")
     if data.get("snapshot", {}).get("path") != SNAPSHOT_ROOT.as_posix() + "/":
@@ -182,7 +186,10 @@ def classify_local_file(local_file: Path, new_digest: str, old_entry: dict[str, 
         return "ADD"
     if not local_file.is_file():
         return "CONFLICT"
-    current_digest = sha256_text(local_file.read_text(encoding="utf-8"))
+    try:
+        current_digest = sha256_text(local_file.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError):
+        return "CONFLICT"
     if current_digest == new_digest:
         return "SAME"
     if old_entry is not None and current_digest == old_entry.get("sha256"):
