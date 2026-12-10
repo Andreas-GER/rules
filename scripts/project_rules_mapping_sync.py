@@ -61,6 +61,7 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
     # Preserve the inventory of an earlier snapshot when switching to mapped mode.
     # This is provenance only: mapped synchronization does not manage or delete those files.
     legacy_snapshot = None
+    converting_snapshot = False
 
     # Existing lock formats remain readable: absent layout means legacy snapshot mode.
     old_lock = None
@@ -82,6 +83,7 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
                 raise sync_error("Mapping file path differs from the path recorded in the existing lock.")
             legacy_snapshot = snapshot.get("legacy_snapshot")
         else:
+            converting_snapshot = True
             print("NOTICE: converting an existing snapshot lock to mapped mode; no snapshot files will be deleted.")
             legacy_files = snapshot.get("files", [])
             if not isinstance(legacy_files, list):
@@ -237,7 +239,7 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
             print(f"  - {source} -> {previous[source]['local_path']}")
     if not args.apply:
         print("\nCHECK ONLY: no files were written. Re-run with --apply to apply mapped changes.")
-        return 1 if any(s != "SAME" for s, _, _ in changes) or stale or mapping_changed or not lock_file.exists() else 0
+        return 1 if any(s != "SAME" for s, _, _ in changes) or stale or mapping_changed or converting_snapshot or not lock_file.exists() else 0
 
     # Stage content and validate every destination before the first write.
     for dest in fetched:
