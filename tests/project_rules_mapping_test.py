@@ -36,6 +36,10 @@ class MappingTests(unittest.TestCase):
     def test_rejects_traversal_absolute_drive_backslash(self):
         for s,d in [("../x","docs/x"),("/x","docs/x"),("C:/x","docs/x"),("docs\\\\x","docs/x"),("docs/x","../x"),("docs/x","D:/x")]:
             with self.subTest(s=s,d=d), self.assertRaises(MappingError): load_mapping_document(self.mapping(s,d))
+    def test_rejects_windows_reserved_names_and_ambiguous_components(self):
+        for dest in ("docs/CON.txt", "docs/nul", "docs/LPT1.log", "docs/trailing./file.md", "docs/trailing /file.md", "docs/control\\x01.md"):
+            with self.subTest(dest=dest), self.assertRaises(MappingError):
+                load_mapping_document(self.mapping(dest=dest))
     def test_rejects_protected_and_snapshot_paths(self):
         for d in ("AGENTS.md","docs/project-rules/UNIVERSAL/a.md","docs/project-rules/PROJECT-RULES-LOCK.json"):
             with self.subTest(d=d), self.assertRaises(MappingError): load_mapping_document(self.mapping(dest=d))
