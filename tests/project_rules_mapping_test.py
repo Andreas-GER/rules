@@ -1,7 +1,15 @@
-import hashlib, json, tempfile, unittest
+import hashlib, importlib.util, json, tempfile, unittest
 from pathlib import Path
-from project_rules_mapping import (MappingError, classify_adoption,
-    load_mapping_document, resolve_destination, validate_source_scope)
+
+MODULE = Path(__file__).resolve().parents[1] / "scripts" / "project_rules_mapping.py"
+SPEC = importlib.util.spec_from_file_location("project_rules_mapping", MODULE)
+mapping = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(mapping)
+MappingError = mapping.MappingError
+classify_adoption = mapping.classify_adoption
+load_mapping_document = mapping.load_mapping_document
+resolve_destination = mapping.resolve_destination
+validate_source_scope = mapping.validate_source_scope
 
 def digest(s): return hashlib.sha256(s.encode("utf-8")).hexdigest()
 
