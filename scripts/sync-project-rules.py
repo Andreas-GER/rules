@@ -66,7 +66,7 @@ def is_managed_source_path(path: str) -> bool:
 
 def safe_relative_path(path: str) -> PurePosixPath:
     """Validate a GitHub tree path before mapping it into the local project."""
-    if not path or "\\" in path or "\x00" in path:
+    if not path or "\\" in path or "\x00" in path or ":" in path:
         raise SyncError(f"Unsafe source path: {path!r}")
     candidate = PurePosixPath(path)
     if candidate.is_absolute() or not candidate.parts or any(part in ("", ".", "..") for part in candidate.parts):
@@ -77,8 +77,12 @@ def safe_relative_path(path: str) -> PurePosixPath:
 def safe_destination(root: Path, relative: str) -> Path:
     rel = safe_relative_path(relative)
     root_resolved = root.resolve()
-    target = root_resolved.joinpath(*rel.parts)
-    # Resolve existing parent symlinks too; never write outside the project root.
+    target = root_resolved
+    for part in rel.parts:
+        target = target / part
+        if target.is_symlink():
+            raise SyncError(f"Refusing to follow a symbolic link in managed path: {relative}")
+    # Resolve the final path and ensure it remains inside the project root.
     target_resolved = target.resolve()
     try:
         target_resolved.relative_to(root_resolved)
@@ -118,7 +122,7 @@ def resolve_source(ref: str | None, timeout: int) -> tuple[str, str, list[str]]:
     if not isinstance(default_branch, str) or not default_branch:
         raise SyncError("GitHub repository metadata did not provide a default branch.")
     selected_ref = ref or default_branch
-    encoded_ref = urllib.parse.quote(selected_ref, safe="/")
+    encoded_ref = urllib.parse.quote(selected_ref, safe="")
     commit_data = request_json(f"{API_ROOT}/commits/{encoded_ref}", timeout)
     commit_sha = commit_data.get("sha")
     if not isinstance(commit_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", commit_sha):
@@ -176,6 +180,8 @@ def classify_local_file(local_file: Path, new_digest: str, old_entry: dict[str, 
     """Return ADD, SAME, UPDATE or CONFLICT without modifying the file."""
     if not local_file.exists():
         return "ADD"
+    if not local_file.is_file():
+        return "CONFLICT"
     current_digest = sha256_text(local_file.read_text(encoding="utf-8"))
     if current_digest == new_digest:
         return "SAME"
