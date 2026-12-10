@@ -285,6 +285,15 @@ def run(args: argparse.Namespace) -> int:
         raise SyncError(f"Project root does not exist or is not a directory: {root}")
 
     default_branch, commit_sha, source_paths = resolve_source(args.ref, args.timeout)
+    if args.mapping_file:
+        from project_rules_mapping_sync import run_mapped
+        return run_mapped(
+            args, root=root, default_branch=default_branch, commit_sha=commit_sha,
+            source_paths=source_paths, fetch_raw=fetch_raw, safe_destination=safe_destination,
+            atomic_write=atomic_write, utc_now=utc_now, repository_url=REPOSITORY_URL,
+            lock_path=LOCK_PATH.as_posix(), snapshot_root=SNAPSHOT_ROOT.as_posix(),
+            is_managed_source_path=is_managed_source_path, sync_error=SyncError,
+        )
     old_lock = load_lock(root)
     previous = old_file_index(old_lock)
     fetched: dict[str, str] = {}
@@ -381,7 +390,8 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--project-root", default=".", help="Existing project directory (default: current directory).")
     parser.add_argument("--ref", help="Optional branch, tag or commit; default is the repository's current default branch.")
-    parser.add_argument("--apply", action="store_true", help="Write the snapshot. Without this flag the script is check-only.")
+    parser.add_argument("--apply", action="store_true", help="Write changes. Without this flag the script is check-only.")
+    parser.add_argument("--mapping-file", help="Optional JSON source-to-destination mapping; enables mapped mode.")
     parser.add_argument("--timeout", type=int, default=30, help="HTTP timeout in seconds (default: 30).")
     return parser.parse_args()
 
