@@ -58,6 +58,10 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
         if folded_dest == folded_lock or folded_dest.startswith(folded_lock + "/") or folded_lock.startswith(folded_dest + "/"):
             raise sync_error(f"Mapped destination collides with lock manifest: {dest}")
 
+    # Preserve the inventory of an earlier snapshot when switching to mapped mode.
+    # This is provenance only: mapped synchronization does not manage or delete those files.
+    legacy_snapshot = None
+
     # Existing lock formats remain readable: absent layout means legacy snapshot mode.
     old_lock = None
     if lock_file.exists():
@@ -76,8 +80,25 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
         if layout == "mapped":
             if snapshot.get("mapping_file") != mapping_rel:
                 raise sync_error("Mapping file path differs from the path recorded in the existing lock.")
+            legacy_snapshot = snapshot.get("legacy_snapshot")
         else:
             print("NOTICE: converting an existing snapshot lock to mapped mode; no snapshot files will be deleted.")
+            legacy_files = snapshot.get("files", [])
+            if not isinstance(legacy_files, list):
+                raise sync_error("Existing snapshot lock has no valid files inventory.")
+            for item in legacy_files:
+                if (not isinstance(item, dict)
+                        or not all(isinstance(item.get(key), str) and item.get(key)
+                                   for key in ("source_path", "local_path", "sha256"))
+                        or len(item["sha256"]) != 64
+                        or any(char not in "0123456789abcdef" for char in item["sha256"])):
+                    raise sync_error("Existing snapshot lock contains an invalid file inventory entry.")
+            legacy_snapshot = {
+                "source_commit": old_lock["rules_source"].get("commit"),
+                "path": snapshot.get("path", snapshot_root + "/"),
+                "files": legacy_files,
+                "preserved_at": utc_now(),
+            }
 
     previous: dict[str, dict[str, str]] = {}
     previous_destinations: set[str] = set()
@@ -195,6 +216,7 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
             "include_paths": ["README.md", "docs/ai/", "docs/adoption/", "templates/adoption/", "docs/governance/", "docs/architecture/", "docs/testing/", "schemas/", "catalogue/", "scripts/", "tests/"],
             "excluded_paths": ["AGENTS.md"],
             "files": entries,
+            **({"legacy_snapshot": legacy_snapshot} if legacy_snapshot is not None else {}),
         },
         "update_policy": {
             "review_required": True, "auto_merge": False,
