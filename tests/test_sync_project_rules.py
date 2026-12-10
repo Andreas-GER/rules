@@ -29,7 +29,10 @@ class RulesSyncTests(unittest.TestCase):
     def test_refuses_symlinked_destination(self):
         with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as outside:
             root = Path(directory)
-            (root / "docs").symlink_to(Path(outside), target_is_directory=True)
+            try:
+                (root / "docs").symlink_to(Path(outside), target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest("Symbolic link creation is not permitted in this environment.")
             with self.assertRaises(sync.SyncError):
                 sync.safe_destination(root, "docs/project-rules/file.md")
 
