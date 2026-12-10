@@ -44,9 +44,10 @@ def load_mapping_document(raw: str) -> dict[str, str]:
         if folded in {item.casefold() for item in destinations}: raise MappingError(f"duplicate destination (case-insensitive): {destination}")
         if any(part.casefold() in PROTECTED_BASENAMES for part in PurePosixPath(destination).parts):
             raise MappingError(f"protected project instruction destination: {destination}")
-        if any(destination == protected or destination.startswith(protected + "/") for protected in PROTECTED_PATHS):
+        folded_destination = destination.casefold()
+        if any(folded_destination == protected.casefold() or folded_destination.startswith(protected.casefold() + "/") for protected in PROTECTED_PATHS):
             raise MappingError(f"protected destination: {destination}")
-        if destination.startswith("docs/project-rules/UNIVERSAL/"):
+        if folded_destination.startswith("docs/project-rules/universal/"):
             raise MappingError("mapped mode cannot target the snapshot directory")
         result[source] = destination
         destinations.add(destination)
