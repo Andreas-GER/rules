@@ -114,6 +114,38 @@ class MappedWorkflowTests(unittest.TestCase):
         self.assertEqual(lock["snapshot"]["files"][0]["source_path"], "docs/ai/MASTER.md")
         self.assertEqual(lock["snapshot"]["files"][0]["local_path"], "handbook/AI.md")
 
+    def write_previous_lock(self, entries):
+        lock = {
+            "schema_version": "1.0.0",
+            "rules_source": {"repository": sync.REPOSITORY_URL, "commit": "a" * 40},
+            "snapshot": {
+                "layout": "mapped",
+                "mapping_file": "mapping.json",
+                "mapping_sha256": "b" * 64,
+                "files": entries,
+            },
+        }
+        lock_path = self.root / sync.LOCK_PATH
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        lock_path.write_text(json.dumps(lock), encoding="utf-8")
+
+    def test_active_mapping_cannot_reuse_retained_stale_destination(self):
+        self.write_previous_lock([{
+            "source_path": "docs/ai/REMOVED.md",
+            "local_path": "handbook/AI.md",
+            "sha256": "c" * 64,
+        }])
+        with self.assertRaisesRegex(sync.SyncError, "collides with retained stale mapping"):
+            self.run_sync()
+
+    def test_previous_lock_rejects_case_insensitive_duplicate_destinations(self):
+        self.write_previous_lock([
+            {"source_path": "docs/ai/OLD-A.md", "local_path": "handbook/AI.md", "sha256": "c" * 64},
+            {"source_path": "docs/ai/OLD-B.md", "local_path": "HANDBOOK/ai.md", "sha256": "d" * 64},
+        ])
+        with self.assertRaisesRegex(sync.SyncError, "case-insensitive duplicate destination"):
+            self.run_sync()
+
     def test_mapping_rejects_missing_upstream_source(self):
         (self.root / "mapping.json").write_text(json.dumps({
             "version": 1, "mappings": {"docs/ai/MISSING.md": "handbook/MISSING.md"}
