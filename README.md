@@ -62,5 +62,6 @@ The initial baseline consolidates the reusable, cross-project standards develope
 - **Root agent instructions:** [Adoption AGENTS.md template](templates/adoption/AGENTS.md)
 - **Pinned source revision:** [Lock manifest template](templates/adoption/PROJECT-RULES-LOCK.template.json)
 - **Project-specific additions and exceptions:** [Overrides template](templates/adoption/OVERRIDES.template.md)
+- **Local snapshot README:** [README template](templates/adoption/PROJECT-RULES-README.template.md)
 
 Use a pinned local snapshot for projects that need agents to work reliably offline. Never overwrite an existing project's root instructions or local modifications during an update. See the adoption guide for the full process.
