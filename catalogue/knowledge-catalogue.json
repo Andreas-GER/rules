@@ -686,6 +686,186 @@
       "verification": "partially_verified",
       "updated_on": "2026-12-09",
       "relationships": []
+    },
+    {
+      "id": "ADOPT-001",
+      "title": "Project rules adoption and synchronization",
+      "summary": "Safe pinned-snapshot adoption, version pinning, conflict handling and reviewable updates.",
+      "kind": "procedure",
+      "canonical_uri": "docs/adoption/PROJECT-RULES-ADOPTION-AND-SYNCHRONIZATION.md",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "adoption",
+        "synchronization",
+        "versioning"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "relationships": [],
+      "updated_on": "2026-12-10"
+    },
+    {
+      "id": "ADOPT-002",
+      "title": "Project rules update checklist",
+      "summary": "Repeatable checklist for reviewing and delivering updates to a project's pinned rules snapshot.",
+      "kind": "template",
+      "canonical_uri": "docs/adoption/PROJECT-RULES-UPDATE-CHECKLIST.md",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "adoption",
+        "updates",
+        "review"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "relationships": [],
+      "updated_on": "2026-12-10"
+    },
+    {
+      "id": "TPL-ADOPT-001",
+      "title": "Project AGENTS adoption template",
+      "summary": "Root project agent instructions referencing pinned universal rules and local overrides.",
+      "kind": "template",
+      "canonical_uri": "templates/adoption/AGENTS.md",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "agents",
+        "bootstrap",
+        "project-instructions"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "relationships": [],
+      "updated_on": "2026-12-10"
+    },
+    {
+      "id": "TPL-ADOPT-002",
+      "title": "Project rules lock manifest template",
+      "summary": "Machine-readable record of the canonical source commit, snapshot paths and update safeguards.",
+      "kind": "template",
+      "canonical_uri": "templates/adoption/PROJECT-RULES-LOCK.template.json",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "lockfile",
+        "version-pinning",
+        "provenance"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "relationships": [],
+      "updated_on": "2026-12-10"
+    },
+    {
+      "id": "TPL-ADOPT-003",
+      "title": "Project rules overrides template",
+      "summary": "Separate record for project-specific additions, approved exceptions and instruction conflicts.",
+      "kind": "template",
+      "canonical_uri": "templates/adoption/OVERRIDES.template.md",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "overrides",
+        "exceptions",
+        "governance"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "relationships": [],
+      "updated_on": "2026-12-10"
+    },
+    {
+      "id": "TPL-ADOPT-004",
+      "title": "Local rules snapshot README template",
+      "summary": "README for a project's pinned local snapshot, provenance and managed-file boundaries.",
+      "kind": "template",
+      "canonical_uri": "templates/adoption/PROJECT-RULES-README.template.md",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "snapshot",
+        "provenance",
+        "bootstrap"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "relationships": [],
+      "updated_on": "2026-12-10"
     }
   ],
   "generated_on": "2026-12-09"
