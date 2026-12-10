@@ -21,6 +21,13 @@ class MappingTests(unittest.TestCase):
     def test_duplicate_json_keys(self):
         raw = '{"version":1,"mappings":{"docs/ai/A.md":"docs/A.md","docs/ai/A.md":"docs/B.md"}}'
         with self.assertRaises(MappingError): load_mapping_document(raw)
+    def test_case_insensitive_destination_collision(self):
+        raw=json.dumps({"version":1,"mappings":{"docs/ai/A.md":"docs/Local/A.md","docs/ai/B.md":"docs/local/a.md"}})
+        with self.assertRaises(MappingError): load_mapping_document(raw)
+    def test_protects_nested_agent_instruction_files(self):
+        for dest in ("docs/AGENTS.md", "nested/GEMINI.md", "docs/project-rules/README.md/child.md"):
+            with self.subTest(dest=dest), self.assertRaises(MappingError):
+                load_mapping_document(self.mapping(dest=dest))
     def test_duplicate_destination(self):
         raw=json.dumps({"version":1,"mappings":{"docs/ai/A.md":"docs/local/A.md","docs/ai/B.md":"docs/local/A.md"}})
         with self.assertRaises(MappingError): load_mapping_document(raw)
