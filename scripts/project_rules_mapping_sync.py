@@ -22,6 +22,8 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
     if not mapping_path.is_absolute():
         mapping_path = root / mapping_path
     try:
+        if mapping_path.is_symlink():
+            raise MappingError("mapping file must not be a symbolic link")
         mapping_path = mapping_path.resolve(strict=True)
         mapping_path.relative_to(root.resolve())
         mapping_text = mapping_path.read_text(encoding="utf-8")
@@ -35,6 +37,11 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
     if unknown:
         raise sync_error("Mapping references source files absent from selected rules revision: " + ", ".join(unknown))
     mapping_rel = mapping_path.relative_to(root.resolve()).as_posix()
+    def checked_destination(relative: str) -> Path:
+        try:
+            return resolve_destination(root, relative)
+        except MappingError as exc:
+            raise sync_error(str(exc)) from exc
     lock_file = safe_destination(root, lock_path)
     if mapping_rel == lock_path or mapping_rel == "AGENTS.md":
         raise sync_error("Mapping file cannot be the lock manifest or root AGENTS.md.")
@@ -87,7 +94,7 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
     changes: list[tuple[str, str, str]] = []
     conflicts: list[str] = []
     for source, destination_rel in sorted(mapping.items()):
-        destination = resolve_destination(root, destination_rel)
+        destination = checked_destination(destination_rel)
         content = fetch_raw(source, commit_sha, args.timeout)
         digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
         current = None
@@ -165,9 +172,9 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
 
     # Stage content and validate every destination before the first write.
     for dest in fetched:
-        resolve_destination(root, dest)
+        checked_destination(dest)
     for dest, content in fetched.items():
-        target = resolve_destination(root, dest)
+        target = checked_destination(dest)
         if not target.exists() or hashlib.sha256(target.read_text(encoding="utf-8").encode("utf-8")).hexdigest() != hashlib.sha256(content.encode("utf-8")).hexdigest():
             atomic_write(target, content)
     atomic_write(lock_file, json.dumps(lock, ensure_ascii=False, indent=2) + "\n")
