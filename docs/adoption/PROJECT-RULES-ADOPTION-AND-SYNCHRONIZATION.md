@@ -79,7 +79,9 @@ Every adopted snapshot MUST record:
 
 The default branch can change name. Discover it from repository metadata at each update; never hardcode `main` as a permanent assumption. Resolve the current default branch to a commit SHA and copy from that immutable SHA.
 
-Copy the canonical README and the relevant source folders with their original directory structure; do not flatten filenames. Populate the lock manifest with the exact copied-file inventory and SHA-256 hashes. Exclude the canonical repository's root `AGENTS.md` from the nested snapshot because its relative links assume the rules repository root; use the project-specific adoption template for the project's root `AGENTS.md`.\n\nThe lock file is evidence of what the project adopted, not an assertion that it is current. Do not silently advance it.
+Copy the canonical README and the relevant source folders with their original directory structure; do not flatten filenames. Populate the lock manifest with the exact copied-file inventory and SHA-256 hashes. Exclude the canonical repository's root `AGENTS.md` from the nested snapshot because its relative links assume the rules repository root; use the project-specific adoption template for the project's root `AGENTS.md`.
+
+Validate completed lock manifests against the [Project Rules Lock Manifest JSON Schema](../../schemas/project-rules-lock.schema.json). The lock file is evidence of what the project adopted, not an assertion that it is current. Do not silently advance it.
 
 ## 7. Update workflow
 
@@ -137,7 +139,48 @@ Where Google AI Studio is manually synchronized bidirectionally with GitHub:
 - Any future update automation must pin source revisions, produce diffs, detect local modifications and open reviewable PRs; it must not force-push, directly commit to project default branches or auto-merge.
 - Validate links and JSON schemas; report checks that were not run as NOT RUN.
 
-## 12. Completion criteria
+
+## 12. Optional bootstrap/update CLI
+
+The repository provides [`scripts/sync-project-rules.py`](../../scripts/sync-project-rules.py) for repeatable local installation and updates. It requires Python 3.10+ and network access to the public GitHub repository.
+
+Run from the project directory:
+
+```powershell
+# Check the current project snapshot; this is read-only.
+# When using a separate checkout of the rules repository:
+python <PATH-TO-RULES-CHECKOUT>/scripts/sync-project-rules.py --project-root .
+
+# When using the updater included in an adopted project snapshot:
+python docs/project-rules/UNIVERSAL/scripts/sync-project-rules.py --project-root .
+
+# Apply the proposed snapshot only after reviewing the check output:
+python docs/project-rules/UNIVERSAL/scripts/sync-project-rules.py --project-root . --apply
+```
+
+The script discovers the rules repository's actual default branch, resolves it to an immutable commit SHA, downloads the selected source folders while preserving directory structure, and writes the lock manifest with SHA-256 hashes. It creates `AGENTS.md`, the local snapshot README and overrides template only when those files do not already exist.
+
+Safety behavior:
+- Without `--apply`, it performs a check only and writes nothing.
+- It never overwrites an existing root `AGENTS.md` or existing local overrides.
+- It refuses to overwrite a locally modified managed snapshot file; reconcile the diff manually and rerun.
+- It never deletes files, commits, pushes, merges or deploys.
+- Removed upstream files are retained and reported for manual review.
+- Use the script's output and the project's normal Git diff/PR process to review all changes.
+
+To run the offline unit tests from a checkout of this repository:
+
+```powershell
+# From a checkout of the rules repository:
+python -m unittest discover -s tests -p "test_sync_project_rules.py"
+
+# From a project with the pinned snapshot:
+python -m unittest discover -s docs/project-rules/UNIVERSAL/tests -p "test_sync_project_rules.py"
+```
+
+The script is a local helper, not a privileged GitHub Action. It uses read-only public repository access and requires the user or project agent to review and commit the resulting project changes.
+
+## 13. Completion criteria
 
 Adoption is complete only when the project has a working root instruction entry point, a local pinned snapshot, a lock manifest, a separate overrides record, documented conflicts/exceptions, and verified repository state. Merely adding a link to this repository is not full adoption.
 

@@ -60,8 +60,10 @@ The initial baseline consolidates the reusable, cross-project standards develope
 - **Recommended adoption and update process:** [Project Rules Adoption and Synchronization](docs/adoption/PROJECT-RULES-ADOPTION-AND-SYNCHRONIZATION.md)
 - **Update checklist:** [Project Rules Update Checklist](docs/adoption/PROJECT-RULES-UPDATE-CHECKLIST.md)
 - **Root agent instructions:** [Adoption AGENTS.md template](templates/adoption/AGENTS.md)
-- **Pinned source revision:** [Lock manifest template](templates/adoption/PROJECT-RULES-LOCK.template.json)
+- **Pinned source revision:** [Lock manifest template](templates/adoption/PROJECT-RULES-LOCK.template.json) · [Lock manifest JSON Schema](schemas/project-rules-lock.schema.json)
 - **Project-specific additions and exceptions:** [Overrides template](templates/adoption/OVERRIDES.template.md)
 - **Local snapshot README:** [README template](templates/adoption/PROJECT-RULES-README.template.md)
+- **Bootstrap/update CLI:** [sync-project-rules.py](scripts/sync-project-rules.py)
+- **CLI unit tests:** [test_sync_project_rules.py](tests/test_sync_project_rules.py)
 
 Use a pinned local snapshot for projects that need agents to work reliably offline. Never overwrite an existing project's root instructions or local modifications during an update. See the adoption guide for the full process.

@@ -4,7 +4,9 @@
     "repository": "https://github.com/Andreas-GER/rules",
     "default_branch_at_adoption": "[OBSERVED DEFAULT BRANCH]",
     "commit": "[IMMUTABLE 40-CHARACTER COMMIT SHA]",
-    "adopted_at": "[YYYY-MM-DDTHH:MM:SSZ]"
+    "adopted_at": "[YYYY-MM-DDTHH:MM:SSZ]",
+    "default_branch_at_last_update": "[OBSERVED DEFAULT BRANCH]",
+    "updated_at": "[YYYY-MM-DDTHH:MM:SSZ]"
   },
   "snapshot": {
     "path": "docs/project-rules/UNIVERSAL/",
@@ -13,17 +15,20 @@
     "include_paths": [
       "README.md",
       "docs/ai/",
+      "docs/adoption/",
+      "templates/adoption/",
       "docs/governance/",
       "docs/architecture/",
       "docs/testing/",
       "schemas/",
-      "catalogue/"
+      "catalogue/",
+      "scripts/",
+      "tests/"
     ],
     "excluded_paths": [
       "AGENTS.md"
     ],
-    "files": [],
-    "integrity": "Populate files with every copied source_path, matching local_path and SHA-256 after download."
+    "files": []
   },
   "update_policy": {
     "review_required": true,

@@ -866,6 +866,98 @@
       "verification": "partially_verified",
       "relationships": [],
       "updated_on": "2026-12-10"
+    },
+    {
+      "id": "SYNC-CLI-001",
+      "title": "Project rules bootstrap and update CLI",
+      "summary": "Read-only check and explicit apply tool for installing/updating a pinned universal rules snapshot without overwriting local edits.",
+      "kind": "procedure",
+      "canonical_uri": "scripts/sync-project-rules.py",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "bootstrap",
+        "synchronization",
+        "python",
+        "version-pinning"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "unverified",
+      "relationships": [],
+      "updated_on": "2026-12-10"
+    },
+    {
+      "id": "TEST-SYNC-001",
+      "title": "Project rules synchronization CLI tests",
+      "summary": "Offline unit tests for safe path handling, local edit detection and lock manifest metadata.",
+      "kind": "reference",
+      "canonical_uri": "tests/test_sync_project_rules.py",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "tests",
+        "python",
+        "safety"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "unverified",
+      "relationships": [],
+      "updated_on": "2026-12-10"
+    },
+    {
+      "id": "SCH-RULES-LOCK-001",
+      "title": "Project rules lock manifest JSON Schema",
+      "summary": "Validation contract for immutable source pins, snapshot file inventories, SHA-256 integrity and safe update policies.",
+      "kind": "schema",
+      "canonical_uri": "schemas/project-rules-lock.schema.json",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "1.0.0"
+      },
+      "language": "en",
+      "tags": [
+        "json-schema",
+        "lockfile",
+        "version-pinning",
+        "integrity"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "relationships": [],
+      "updated_on": "2026-12-10"
     }
   ],
   "generated_on": "2026-12-09"

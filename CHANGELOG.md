@@ -22,3 +22,13 @@ All notable changes to this repository are recorded here.
 - Added the local snapshot README template and indexed all adoption assets in the machine-readable knowledge catalogue.
 - Preserved canonical directory paths in snapshots so relative references remain valid; excluded the root rules-repository AGENTS.md from nested copies.
 - Updated the catalogue schema to explicitly permit the existing optional `updated_at` metadata field.
+
+
+## 2026-12-10 — Safe bootstrap and update CLI
+
+- Added a Python 3.10+ check/apply CLI that discovers the current default branch and pins project snapshots to immutable commits.
+- Added SHA-256 lock manifests, path validation, local-modification conflict detection and atomic file writes.
+- The CLI preserves existing root instructions and overrides, never deletes files, and never commits, pushes, merges or deploys.
+- Added offline unit tests for path safety, source filtering, conflict classification and lock metadata.
+- Included adoption guides and templates in the managed snapshot so their relative references remain available locally.
+- Added a JSON Schema for generated project-rules lock manifests and linked it from the adoption guide.
