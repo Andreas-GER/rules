@@ -20,6 +20,7 @@ The opt-in mapping file is UTF-8 JSON, version 1, with a `mappings` object. Each
 - A later update is allowed only if local content still hashes to the previous lock entry.
 - A post-adoption local edit is a conflict and must be reconciled manually.
 - Removed upstream sources are retained and reported; no automatic deletion.
+- When converting a legacy snapshot lock to mapped mode, the previous snapshot inventory is retained under `snapshot.legacy_snapshot` with its original source commit, path, file hashes and preservation timestamp. This is provenance only: mapped mode does not update or delete those legacy snapshot files.
 - Check-only remains the default; writes require an explicit apply flag.
 - The lock records the canonical repository, observed default branch, immutable commit SHA, source-to-local mapping and SHA-256 per managed file.
 - No commits, pushes, merges, branch promotions or deployments are performed.
