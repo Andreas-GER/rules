@@ -146,6 +146,14 @@ class MappedWorkflowTests(unittest.TestCase):
         lock_path = self.root / sync.LOCK_PATH
         lock_path.parent.mkdir(parents=True, exist_ok=True)
         lock_path.write_text(json.dumps(old_lock), encoding="utf-8")
+        target = self.root / "handbook/AI.md"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(self.content, encoding="utf-8")
+
+        # Even when every mapped destination is already identical, converting the
+        # lock metadata is a pending change and check-only must report it.
+        self.assertEqual(self.run_sync(), 1)
+        self.assertEqual(self.writes, [])
 
         self.args.apply = True
         self.assertEqual(self.run_sync(), 0)
