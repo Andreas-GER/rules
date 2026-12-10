@@ -927,6 +927,37 @@
       "verification": "unverified",
       "relationships": [],
       "updated_on": "2026-12-10"
+    },
+    {
+      "id": "SCH-RULES-LOCK-001",
+      "title": "Project rules lock manifest JSON Schema",
+      "summary": "Validation contract for immutable source pins, snapshot file inventories, SHA-256 integrity and safe update policies.",
+      "kind": "schema",
+      "canonical_uri": "schemas/project-rules-lock.schema.json",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "1.0.0"
+      },
+      "language": "en",
+      "tags": [
+        "json-schema",
+        "lockfile",
+        "version-pinning",
+        "integrity"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "relationships": [],
+      "updated_on": "2026-12-10"
     }
   ],
   "generated_on": "2026-12-09"
