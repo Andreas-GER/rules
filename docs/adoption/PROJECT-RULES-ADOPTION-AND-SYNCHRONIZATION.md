@@ -81,7 +81,7 @@ The default branch can change name. Discover it from repository metadata at each
 
 Copy the canonical README and the relevant source folders with their original directory structure; do not flatten filenames. Populate the lock manifest with the exact copied-file inventory and SHA-256 hashes. Exclude the canonical repository's root `AGENTS.md` from the nested snapshot because its relative links assume the rules repository root; use the project-specific adoption template for the project's root `AGENTS.md`.
 
-The lock file is evidence of what the project adopted, not an assertion that it is current. Do not silently advance it.
+Validate completed lock manifests against the [Project Rules Lock Manifest JSON Schema](../../schemas/project-rules-lock.schema.json). The lock file is evidence of what the project adopted, not an assertion that it is current. Do not silently advance it.
 
 ## 7. Update workflow
 
