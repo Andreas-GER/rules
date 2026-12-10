@@ -104,3 +104,7 @@ At minimum, a new project should be able to answer: What problem are we solving?
 ## 7. Maintenance
 
 Review the kit at least annually and after a significant security incident, delivery failure or major change in AI-agent capabilities. Version changes and record rationale in the repository changelog.
+
+## 8. Adopting the central universal rules repository
+
+For projects that adopt the centrally maintained standards, follow the [Project Rules Adoption and Synchronization guide](../adoption/PROJECT-RULES-ADOPTION-AND-SYNCHRONIZATION.md). The recommended approach is a pinned local snapshot, an immutable source commit in a lock manifest, a short root `AGENTS.md`, and a separate project overrides file. Do not overwrite an existing project's instructions or local changes during adoption or updates.
