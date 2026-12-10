@@ -170,6 +170,8 @@ def load_lock(root: Path) -> dict[str, Any] | None:
     snapshot = data.get("snapshot")
     if not isinstance(snapshot, dict):
         raise SyncError("Existing lock file has invalid snapshot metadata.")
+    if snapshot.get("layout", "snapshot") == "mapped":
+        raise SyncError("The existing lock uses mapped mode; rerun with --mapping-file pointing to the recorded mapping.")
     if source.get("repository") != REPOSITORY_URL:
         raise SyncError("Existing lock file points to a different rules repository.")
     if snapshot.get("path") != SNAPSHOT_ROOT.as_posix() + "/":
