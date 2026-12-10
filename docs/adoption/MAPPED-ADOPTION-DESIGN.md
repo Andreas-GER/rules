@@ -30,9 +30,8 @@ The current feature branch connects the mapping validator to the existing synchr
 
 ## Required follow-up
 
-1. Integrate the mapping file as an explicit CLI option without changing the default snapshot mode.
-2. Extend lock parsing/writing with an unambiguous layout discriminator and backwards compatibility for existing v1 snapshot locks.
-3. Validate source coverage and all destinations before any write.
-4. Ensure check-only mode performs no writes and report adopt/update/conflict/stale states.
-5. Add end-to-end fixture tests for both layouts.
-6. Run the full offline test suite and schema validation before marking this feature ready.
+1. Execute `python -m unittest discover -s tests -v` on Python 3.10+ and fix any failures.
+2. Validate the lock schema against both a legacy snapshot fixture and a mapped lock fixture.
+3. Add/verify regression coverage for repeated mapped updates, local edits, mapping changes, stale entries and symlink destinations.
+4. Review the complete PR diff for compatibility and path-safety issues before requesting maintainer review.
+5. Keep this PR in draft and Issue #4 open until test and schema-validation evidence is recorded.
