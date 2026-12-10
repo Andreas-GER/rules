@@ -1,0 +1,525 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://projectops.example/schemas/project-knowledge-record.schema.json",
+  "title": "Project Knowledge Record",
+  "description": "Portable metadata record for governed project and cross-project knowledge. Structural validation does not establish truth or authorization.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "title",
+    "kind",
+    "status",
+    "owner",
+    "scope",
+    "version",
+    "provenance",
+    "sensitivity",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "kind": {
+      "enum": [
+        "standard",
+        "decision",
+        "requirement",
+        "fact",
+        "procedure",
+        "pattern",
+        "template",
+        "prompt",
+        "component",
+        "lesson",
+        "reference",
+        "risk"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "content_ref": {
+      "$ref": "#/$defs/sourceRef"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "proposed",
+        "active",
+        "deprecated",
+        "retired",
+        "rejected",
+        "disputed"
+      ]
+    },
+    "owner": {
+      "$ref": "#/$defs/owner"
+    },
+    "scope": {
+      "$ref": "#/$defs/scope"
+    },
+    "version": {
+      "$ref": "#/$defs/version"
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence"
+      }
+    },
+    "confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low",
+        "unknown"
+      ]
+    },
+    "verification": {
+      "enum": [
+        "verified",
+        "partially_verified",
+        "unverified",
+        "disputed",
+        "not_applicable"
+      ]
+    },
+    "sensitivity": {
+      "enum": [
+        "public",
+        "internal",
+        "confidential",
+        "restricted"
+      ]
+    },
+    "language": {
+      "type": "string",
+      "description": "BCP 47 language tag, e.g. en or de-DE."
+    },
+    "tags": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+      }
+    },
+    "validity": {
+      "$ref": "#/$defs/validity"
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/relationship"
+      }
+    },
+    "adoption": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/adoption"
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extension fields; consumers must ignore unknown namespaces safely.",
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "owner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "person",
+            "team",
+            "role",
+            "organization",
+            "service"
+          ]
+        },
+        "display_name": {
+          "type": "string"
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "level"
+      ],
+      "properties": {
+        "level": {
+          "enum": [
+            "global",
+            "organization",
+            "portfolio",
+            "project",
+            "product",
+            "module",
+            "task"
+          ]
+        },
+        "organization_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "portfolio_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "project_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "product_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "module_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "environment": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "version": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string"
+        },
+        "compatibility": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "sourceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "uri"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "repository_file",
+            "url",
+            "document_id",
+            "package",
+            "database_record",
+            "ticket",
+            "other"
+          ]
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin_type",
+        "created_by"
+      ],
+      "properties": {
+        "origin_type": {
+          "enum": [
+            "approved_internal",
+            "project_observation",
+            "official_external",
+            "third_party",
+            "user_input",
+            "ai_generated",
+            "imported",
+            "unknown"
+          ]
+        },
+        "created_by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceSupport"
+          }
+        },
+        "transformation": {
+          "type": "string"
+        }
+      }
+    },
+    "sourceSupport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "uri"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string"
+        },
+        "supports": {
+          "type": "string"
+        },
+        "published_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "retrieved_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "uri",
+        "verification"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "primary_source",
+            "official_documentation",
+            "test_result",
+            "direct_observation",
+            "approved_decision",
+            "secondary_source",
+            "inference",
+            "other"
+          ]
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string"
+        },
+        "verification": {
+          "enum": [
+            "verified",
+            "partially_verified",
+            "unverified",
+            "disputed"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "supports": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "validity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "valid_from": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "valid_until": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "review_after": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "target_id"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "derived_from",
+            "supported_by",
+            "contradicts",
+            "supersedes",
+            "superseded_by",
+            "deprecates",
+            "replaces",
+            "depends_on",
+            "compatible_with",
+            "incompatible_with",
+            "adopted_by",
+            "adopts",
+            "extends",
+            "implements",
+            "belongs_to",
+            "related_to",
+            "duplicates"
+          ]
+        },
+        "target_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "adoption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "consumer_project_id",
+        "upstream_id",
+        "upstream_version",
+        "status"
+      ],
+      "properties": {
+        "consumer_project_id": {
+          "type": "string"
+        },
+        "upstream_id": {
+          "type": "string"
+        },
+        "upstream_version": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "proposed",
+            "approved",
+            "active",
+            "locally_modified",
+            "upgrade_available",
+            "blocked",
+            "withdrawn"
+          ]
+        },
+        "approved_by": {
+          "type": "string"
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "local_deviations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "review_after": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}
