@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Andreas-GER/rules/blob/main/schemas/project-rules-lock.schema.json",
+  "title": "Project Rules Lock Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "rules_source",
+    "snapshot",
+    "update_policy"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "rules_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "default_branch_at_adoption",
+        "default_branch_at_last_update",
+        "commit",
+        "adopted_at",
+        "updated_at"
+      ],
+      "properties": {
+        "repository": {
+          "const": "https://github.com/Andreas-GER/rules"
+        },
+        "default_branch_at_adoption": {
+          "type": "string",
+          "minLength": 1
+        },
+        "default_branch_at_last_update": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "adopted_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "preserve_source_directory_structure",
+        "managed",
+        "include_paths",
+        "excluded_paths",
+        "files"
+      ],
+      "properties": {
+        "path": {
+          "const": "docs/project-rules/UNIVERSAL/"
+        },
+        "preserve_source_directory_structure": {
+          "const": true
+        },
+        "managed": {
+          "const": true
+        },
+        "include_paths": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "excluded_paths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source_path",
+              "local_path",
+              "sha256"
+            ],
+            "properties": {
+              "source_path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "local_path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "update_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "review_required",
+        "auto_merge",
+        "overwrite_project_instructions",
+        "overwrite_local_modifications"
+      ],
+      "properties": {
+        "review_required": {
+          "const": true
+        },
+        "auto_merge": {
+          "const": false
+        },
+        "overwrite_project_instructions": {
+          "const": false
+        },
+        "overwrite_local_modifications": {
+          "const": false
+        }
+      }
+    }
+  }
+}
