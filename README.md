@@ -54,3 +54,14 @@ Projects should be designed for internationalization from the beginning. English
 ## Provenance
 
 The initial baseline consolidates the reusable, cross-project standards developed in ProjectOps and ProjectOps AI Studio. Product-specific ProjectOps requirements, roadmap/status records, prototype implementation details and confidential material are intentionally excluded.
+
+## Adopting these rules in another project
+
+- **Recommended adoption and update process:** [Project Rules Adoption and Synchronization](docs/adoption/PROJECT-RULES-ADOPTION-AND-SYNCHRONIZATION.md)
+- **Update checklist:** [Project Rules Update Checklist](docs/adoption/PROJECT-RULES-UPDATE-CHECKLIST.md)
+- **Root agent instructions:** [Adoption AGENTS.md template](templates/adoption/AGENTS.md)
+- **Pinned source revision:** [Lock manifest template](templates/adoption/PROJECT-RULES-LOCK.template.json)
+- **Project-specific additions and exceptions:** [Overrides template](templates/adoption/OVERRIDES.template.md)
+- **Local snapshot README:** [README template](templates/adoption/PROJECT-RULES-README.template.md)
+
+Use a pinned local snapshot for projects that need agents to work reliably offline. Never overwrite an existing project's root instructions or local modifications during an update. See the adoption guide for the full process.
