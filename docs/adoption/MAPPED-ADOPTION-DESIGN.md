@@ -1,6 +1,6 @@
 # Explicit mapped adoption – implementation design
 
-**Status:** Integrated implementation; automated verification passed on the current PR head; independent maintainer review pending  
+**Status:** Integrated implementation; automated verification passed for the latest code changes; a subsequent documentation-only clarification records the filesystem threat model; independent maintainer review pending  
 **Issue:** [#4](https://github.com/Andreas-GER/rules/issues/4)  
 **Compatibility:** Existing pinned-snapshot mode remains the default and is not changed by this foundation.
 
