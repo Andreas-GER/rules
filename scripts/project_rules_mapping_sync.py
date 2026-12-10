@@ -48,7 +48,8 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
     destinations = list(mapping.values())
     for i, dest in enumerate(destinations):
         for other in destinations[i + 1:]:
-            if dest.startswith(other + "/") or other.startswith(dest + "/"):
+            folded, other_folded = dest.casefold(), other.casefold()
+            if folded.startswith(other_folded + "/") or other_folded.startswith(folded + "/"):
                 raise sync_error(f"File/directory destination collision: {dest} and {other}")
         if dest == mapping_rel or dest.startswith(mapping_rel + "/") or mapping_rel.startswith(dest + "/"):
             raise sync_error(f"Mapping file collides with mapped destination: {dest}")
@@ -99,7 +100,8 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
             if local in previous_destinations:
                 raise sync_error(f"Duplicate destination in previous mapped lock: {local}")
             for other in previous_destinations:
-                if local.startswith(other + "/") or other.startswith(local + "/"):
+                folded, other_folded = local.casefold(), other.casefold()
+                if folded.startswith(other_folded + "/") or other_folded.startswith(folded + "/"):
                     raise sync_error(f"File/directory collision in previous mapped lock: {local} and {other}")
             previous_destinations.add(local)
             previous[src] = item
@@ -110,6 +112,8 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
     active_mapping = {source: destination for source, destination in mapping.items() if source in source_set}
 
     mapping_digest = hashlib.sha256(mapping_text.encode("utf-8")).hexdigest()
+    previous_mapping_digest = old_lock.get("snapshot", {}).get("mapping_sha256") if old_lock else None
+    mapping_changed = bool(old_lock and old_lock.get("snapshot", {}).get("layout") == "mapped" and previous_mapping_digest != mapping_digest)
     fetched: dict[str, str] = {}
     entries: list[dict[str, str]] = []
     changes: list[tuple[str, str, str]] = []
@@ -179,6 +183,8 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
 
     print(f"Rules source: {repository_url}\nDefault branch observed: {default_branch}\nPinned commit: {commit_sha}")
     print(f"Mapping: {mapping_rel} (SHA-256 {mapping_digest})")
+    if mapping_changed:
+        print("MAPPING CHANGED: the mapping file differs from the last applied lock; review and apply to update its recorded hash.")
     for state, source, dest in changes:
         action = {"ADOPT": "ADOPT", "SAME": "OK", "UPDATE": "UPDATE"}[state]
         print(f"{action:6} {source} -> {dest}")
@@ -189,7 +195,7 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
             print(f"  - {source} -> {previous[source]['local_path']}")
     if not args.apply:
         print("\nCHECK ONLY: no files were written. Re-run with --apply to apply mapped changes.")
-        return 1 if any(s != "SAME" for s, _, _ in changes) or stale or not lock_file.exists() else 0
+        return 1 if any(s != "SAME" for s, _, _ in changes) or stale or mapping_changed or not lock_file.exists() else 0
 
     # Stage content and validate every destination before the first write.
     for dest in fetched:
