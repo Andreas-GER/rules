@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://projectops.example/schemas/knowledge-catalogue.schema.json",
+  "title": "Knowledge Catalogue Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "catalogue_id",
+    "title",
+    "description",
+    "records",
+    "generated_on"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "catalogue_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "source_revision": {
+      "type": "string"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/record"
+      }
+    },
+    "generated_on": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "$defs": {
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "summary",
+        "kind",
+        "canonical_uri",
+        "status",
+        "scope",
+        "owner",
+        "version",
+        "language",
+        "tags",
+        "sensitivity",
+        "verification",
+        "updated_on"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "standard",
+            "policy",
+            "procedure",
+            "template",
+            "prompt",
+            "schema",
+            "component",
+            "decision",
+            "reference",
+            "lesson",
+            "project_record"
+          ]
+        },
+        "canonical_uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "proposed",
+            "active",
+            "deprecated",
+            "retired",
+            "rejected"
+          ]
+        },
+        "scope": {
+          "enum": [
+            "global",
+            "organization",
+            "portfolio",
+            "project",
+            "product",
+            "module",
+            "task"
+          ]
+        },
+        "owner": {
+          "type": "object",
+          "required": [
+            "id",
+            "type"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "enum": [
+                "person",
+                "team",
+                "role",
+                "organization",
+                "service"
+              ]
+            },
+            "display_name": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "version": {
+          "type": "object",
+          "required": [
+            "label"
+          ],
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "language": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sensitivity": {
+          "enum": [
+            "public",
+            "internal",
+            "confidential",
+            "restricted"
+          ]
+        },
+        "verification": {
+          "enum": [
+            "verified",
+            "partially_verified",
+            "unverified",
+            "disputed",
+            "not_applicable"
+          ]
+        },
+        "reviewed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source_revision": {
+          "type": "string"
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type",
+              "target_id"
+            ],
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "target_id": {
+                "type": "string"
+              },
+              "uri": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "updated_on": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://projectops.example/schemas/accf-message-1.0.0.schema.json",
+  "title": "ACCF Message",
+  "description": "Provider-neutral Agent Communication & Coordination Framework message envelope, version 1.0.0.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol",
+    "protocol_version",
+    "message_id",
+    "thread_id",
+    "sequence",
+    "sender",
+    "recipients",
+    "message_type",
+    "status",
+    "sent_at",
+    "subject",
+    "body",
+    "body_integrity",
+    "boundary"
+  ],
+  "properties": {
+    "protocol": {
+      "const": "ACCF"
+    },
+    "protocol_version": {
+      "const": "1.0.0"
+    },
+    "message_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "thread_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "sender": {
+      "$ref": "#/$defs/participant"
+    },
+    "recipients": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/participant"
+      }
+    },
+    "message_type": {
+      "enum": [
+        "request",
+        "response",
+        "acknowledgement",
+        "status",
+        "handoff",
+        "decision",
+        "alert",
+        "result"
+      ]
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "sent",
+        "delivered",
+        "acknowledged",
+        "in_progress",
+        "completed",
+        "blocked",
+        "declined",
+        "superseded"
+      ]
+    },
+    "sent_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "in_reply_to": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "body": {
+      "type": "string"
+    },
+    "body_integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "encoding",
+        "length_bytes",
+        "sha256"
+      ],
+      "properties": {
+        "encoding": {
+          "const": "utf-8"
+        },
+        "length_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      }
+    },
+    "boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "body_start",
+        "body_end",
+        "end",
+        "complete"
+      ],
+      "properties": {
+        "start": {
+          "const": "-----BEGIN ACCF MESSAGE-----"
+        },
+        "body_start": {
+          "const": "-----BEGIN ACCF BODY-----"
+        },
+        "body_end": {
+          "const": "-----END ACCF BODY-----"
+        },
+        "end": {
+          "const": "-----END ACCF MESSAGE-----"
+        },
+        "complete": {
+          "const": true
+        }
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "extensions": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "participant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "type": {
+          "enum": [
+            "human",
+            "agent",
+            "group",
+            "system"
+          ]
+        },
+        "provider": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "runtime": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "display_name": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    }
+  }
+}

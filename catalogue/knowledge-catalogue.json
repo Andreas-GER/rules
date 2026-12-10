@@ -1,0 +1,692 @@
+{
+  "schema_version": "1.0.0",
+  "catalogue_id": "projectops:universal-knowledge-catalogue",
+  "title": "ProjectOps Universal Knowledge Catalogue",
+  "description": "Curated discovery index for reusable cross-project standards, governance, prompts, templates and schemas. Canonical content remains in linked source files.",
+  "source_revision": "d21fcab177247494b4e5fa0672de6d925fd94e8f",
+  "records": [
+    {
+      "id": "STD-SWP-001",
+      "title": "Universal software project standards",
+      "summary": "Baseline principles for architecture, internationalization, security, testing, accessibility and operations.",
+      "kind": "standard",
+      "canonical_uri": "docs/ai/UNIVERSAL-SOFTWARE-PROJECT-STANDARDS.md",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "software-engineering",
+        "architecture",
+        "security",
+        "i18n",
+        "quality"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "updated_at": "2026-12-09T00:00:00Z",
+      "relationships": [],
+      "updated_on": "2026-12-09"
+    },
+    {
+      "id": "STD-SWP-002",
+      "title": "Project kickoff and quality gates",
+      "summary": "Project intake, reusable kickoff prompts, Definition of Done and release checks.",
+      "kind": "procedure",
+      "canonical_uri": "docs/ai/PROJECT-KICKOFF-AND-QUALITY-GATES.md",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "project-kickoff",
+        "quality-gates",
+        "delivery"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "updated_at": "2026-12-09T00:00:00Z",
+      "relationships": [],
+      "updated_on": "2026-12-09"
+    },
+    {
+      "id": "STD-SWP-003",
+      "title": "Universal project template kit",
+      "summary": "Reusable repository layouts and copy-ready project templates.",
+      "kind": "template",
+      "canonical_uri": "docs/ai/UNIVERSAL-PROJECT-TEMPLATE-KIT.md",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "templates",
+        "project-bootstrap",
+        "documentation"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "updated_at": "2026-12-09T00:00:00Z",
+      "relationships": [],
+      "updated_on": "2026-12-09"
+    },
+    {
+      "id": "STD-AI-001",
+      "title": "Universal AI agent operating rules",
+      "summary": "Provider-neutral rules for autonomy, approvals, research, tools, safety and handoffs.",
+      "kind": "standard",
+      "canonical_uri": "docs/ai/UNIVERSAL-AI-AGENT-OPERATING-RULES.md",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "ai-agents",
+        "autonomy",
+        "safety",
+        "handoff"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "updated_at": "2026-12-09T00:00:00Z",
+      "relationships": [],
+      "updated_on": "2026-12-09"
+    },
+    {
+      "id": "STD-AI-002",
+      "title": "Universal AI prompt library",
+      "summary": "Reusable prompts for discovery, planning, coding, testing, review, security and maintenance.",
+      "kind": "prompt",
+      "canonical_uri": "docs/ai/UNIVERSAL-AI-PROMPT-LIBRARY.md",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "prompts",
+        "ai-agents",
+        "workflow"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "updated_at": "2026-12-09T00:00:00Z",
+      "relationships": [],
+      "updated_on": "2026-12-09"
+    },
+    {
+      "id": "STD-QUAL-001",
+      "title": "Software quality and acceptance catalogue",
+      "summary": "Risk-based quality criteria, evidence states and release acceptance requirements.",
+      "kind": "standard",
+      "canonical_uri": "docs/ai/UNIVERSAL-SOFTWARE-QUALITY-AND-ACCEPTANCE-CATALOGUE.md",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "quality",
+        "testing",
+        "acceptance",
+        "risk"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "updated_at": "2026-12-09T00:00:00Z",
+      "relationships": [],
+      "updated_on": "2026-12-09"
+    },
+    {
+      "id": "STD-AI-003",
+      "title": "AI agent evaluation framework",
+      "summary": "Repeatable scenarios, scoring and comparison of AI agents and workflows.",
+      "kind": "procedure",
+      "canonical_uri": "docs/ai/UNIVERSAL-AI-AGENT-EVALUATION-FRAMEWORK.md",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "ai-agents",
+        "evaluation",
+        "benchmark"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "updated_at": "2026-12-09T00:00:00Z",
+      "relationships": [],
+      "updated_on": "2026-12-09"
+    },
+    {
+      "id": "STD-LIFE-001",
+      "title": "Project and product lifecycle standard",
+      "summary": "Lifecycle from idea and discovery through delivery, operation, transfer and retirement.",
+      "kind": "standard",
+      "canonical_uri": "docs/ai/UNIVERSAL-PROJECT-AND-PRODUCT-LIFECYCLE-STANDARD.md",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "lifecycle",
+        "governance",
+        "product-management"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "updated_at": "2026-12-09T00:00:00Z",
+      "relationships": [],
+      "updated_on": "2026-12-09"
+    },
+    {
+      "id": "GOV-AI-SW-001",
+      "title": "Master governance for AI-assisted software projects",
+      "summary": "Central rule hierarchy, adoption requirements and authoritative standards index.",
+      "kind": "policy",
+      "canonical_uri": "docs/ai/MASTER-GOVERNANCE-FOR-AI-ASSISTED-SOFTWARE-PROJECTS.md",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "governance",
+        "ai-agents",
+        "standards-index"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "updated_at": "2026-12-09T00:00:00Z",
+      "relationships": [],
+      "updated_on": "2026-12-09"
+    },
+    {
+      "id": "INS-AI-001",
+      "title": "Master quick-start instructions",
+      "summary": "Compact provider-neutral root instructions for a new project workspace.",
+      "kind": "template",
+      "canonical_uri": "docs/ai/MASTER-QUICK-START-INSTRUCTIONS.md",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "quick-start",
+        "agent-instructions",
+        "bootstrap"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "updated_at": "2026-12-09T00:00:00Z",
+      "relationships": [],
+      "updated_on": "2026-12-09"
+    },
+    {
+      "id": "STD-KNOW-001",
+      "title": "Universal knowledge and reuse governance",
+      "summary": "Governed reuse, provenance, adoption, compatibility, transfer and deprecation.",
+      "kind": "standard",
+      "canonical_uri": "docs/ai/UNIVERSAL-KNOWLEDGE-AND-REUSE-GOVERNANCE.md",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "knowledge-management",
+        "reuse",
+        "provenance"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "updated_at": "2026-12-09T00:00:00Z",
+      "relationships": [],
+      "updated_on": "2026-12-09"
+    },
+    {
+      "id": "STD-KNOW-002",
+      "title": "Universal project knowledge model",
+      "summary": "Canonical record structure, evidence, scope, validity, sensitivity and conflict handling.",
+      "kind": "standard",
+      "canonical_uri": "docs/ai/UNIVERSAL-PROJECT-KNOWLEDGE-MODEL.md",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "knowledge-model",
+        "metadata",
+        "evidence"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "updated_at": "2026-12-09T00:00:00Z",
+      "relationships": [],
+      "updated_on": "2026-12-09"
+    },
+    {
+      "id": "SCH-KNOW-001",
+      "title": "Project knowledge record JSON Schema",
+      "summary": "Machine-readable validation contract for governed project knowledge records.",
+      "kind": "schema",
+      "canonical_uri": "schemas/project-knowledge-record.schema.json",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "json-schema",
+        "knowledge-model",
+        "validation"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "updated_at": "2026-12-09T00:00:00Z",
+      "relationships": [],
+      "updated_on": "2026-12-09"
+    },
+    {
+      "id": "STD-KNOW-003",
+      "title": "Universal knowledge catalogue specification",
+      "summary": "Catalogue metadata, controlled vocabularies, discovery, indexing and maintenance.",
+      "kind": "standard",
+      "canonical_uri": "docs/ai/UNIVERSAL-KNOWLEDGE-CATALOGUE-SPECIFICATION.md",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "catalogue",
+        "search",
+        "discovery"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "updated_at": "2026-12-09T00:00:00Z",
+      "relationships": [],
+      "updated_on": "2026-12-09"
+    },
+    {
+      "id": "SCH-KNOW-002",
+      "title": "Knowledge catalogue JSON Schema",
+      "summary": "Machine-readable validation contract for catalogue manifests.",
+      "kind": "schema",
+      "canonical_uri": "schemas/knowledge-catalogue.schema.json",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "json-schema",
+        "catalogue",
+        "validation"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "updated_at": "2026-12-09T00:00:00Z",
+      "relationships": [],
+      "updated_on": "2026-12-09"
+    },
+    {
+      "id": "TPL-AGENT-001",
+      "title": "Agent instructions template",
+      "summary": "Reusable AGENTS.md-style project instruction template.",
+      "kind": "template",
+      "canonical_uri": "docs/ai/templates/AGENTS.template.md",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "template",
+        "agent-instructions"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "updated_at": "2026-12-09T00:00:00Z",
+      "relationships": [],
+      "updated_on": "2026-12-09"
+    },
+    {
+      "id": "TPL-BRIEF-001",
+      "title": "Project brief template",
+      "summary": "Reusable project brief structure for objectives, scope and constraints.",
+      "kind": "template",
+      "canonical_uri": "docs/ai/templates/PROJECT-BRIEF.template.md",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "template",
+        "project-brief"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "updated_at": "2026-12-09T00:00:00Z",
+      "relationships": [],
+      "updated_on": "2026-12-09"
+    },
+    {
+      "id": "TPL-ADR-001",
+      "title": "Architecture decision record template",
+      "summary": "Reusable format for documenting architecture decisions and rationale.",
+      "kind": "template",
+      "canonical_uri": "docs/ai/templates/ADR.template.md",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "template",
+        "adr",
+        "architecture"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "updated_at": "2026-12-09T00:00:00Z",
+      "relationships": [],
+      "updated_on": "2026-12-09"
+    },
+    {
+      "id": "TPL-HANDOFF-001",
+      "title": "AI/developer handoff template",
+      "summary": "Reusable handoff record for state, changes, evidence and next actions.",
+      "kind": "template",
+      "canonical_uri": "docs/ai/templates/HANDOFF.template.md",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "template",
+        "handoff",
+        "continuity"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "updated_at": "2026-12-09T00:00:00Z",
+      "relationships": [],
+      "updated_on": "2026-12-09"
+    },
+    {
+      "id": "STD-KNOW-004",
+      "title": "Universal AI project memory and context architecture",
+      "summary": "Provider-neutral memory layers, permission-aware retrieval, context packages, controlled writeback, provider adapters and knowledge lifecycle.",
+      "kind": "standard",
+      "canonical_uri": "docs/ai/UNIVERSAL-AI-PROJECT-MEMORY-AND-CONTEXT-ARCHITECTURE.md",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "ai-memory",
+        "context-engineering",
+        "retrieval",
+        "knowledge-governance"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "updated_on": "2026-12-09",
+      "relationships": []
+    },
+    {
+      "id": "SCH-KNOW-003",
+      "title": "AI context package JSON Schema",
+      "summary": "Machine-readable validation contract for portable task context packages.",
+      "kind": "schema",
+      "canonical_uri": "schemas/context-package.schema.json",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "json-schema",
+        "context-package",
+        "validation"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "updated_on": "2026-12-09",
+      "relationships": []
+    },
+    {
+      "id": "TPL-CONTEXT-001",
+      "title": "AI context package template",
+      "summary": "Portable task context snapshot with scope, sources, evidence, constraints, conflicts and retrieval provenance.",
+      "kind": "template",
+      "canonical_uri": "docs/ai/templates/CONTEXT-PACKAGE.template.json",
+      "status": "proposed",
+      "scope": "global",
+      "owner": {
+        "id": "role:unassigned",
+        "type": "role",
+        "display_name": "Not yet assigned"
+      },
+      "version": {
+        "label": "unversioned"
+      },
+      "language": "en",
+      "tags": [
+        "template",
+        "context-package",
+        "handoff"
+      ],
+      "topics": [
+        "cross-project-governance"
+      ],
+      "sensitivity": "internal",
+      "verification": "partially_verified",
+      "updated_on": "2026-12-09",
+      "relationships": []
+    }
+  ],
+  "generated_on": "2026-12-09"
+}

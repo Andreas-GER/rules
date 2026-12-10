@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "package_id": "ctx-[TASK-ID]",
+  "created_at": "[ISO-8601 UTC]",
+  "expires_at": null,
+  "task": {
+    "id": "[TASK-ID]",
+    "objective": "[What must be achieved]",
+    "acceptance_criteria": [],
+    "risk_profile": "unspecified",
+    "requested_output": "[Expected deliverable]"
+  },
+  "scope": {
+    "organization": null,
+    "project": "[PROJECT-ID]",
+    "product": null,
+    "module": null,
+    "source_of_truth": "[Canonical repository or store]",
+    "branch": "[BRANCH]",
+    "revision": "[COMMIT OR REVISION]",
+    "working_tree_status": "[CLEAN / CHANGES / UNKNOWN]"
+  },
+  "instructions": [],
+  "sources": [],
+  "decisions": [],
+  "constraints": [],
+  "assumptions": [],
+  "conflicts": [],
+  "open_questions": [],
+  "risks": [],
+  "exclusions": [],
+  "budget": {
+    "max_tokens": null,
+    "estimated_tokens": null,
+    "truncation_notes": []
+  },
+  "retrieval": {
+    "method": [
+      "[catalogue/full-text/manual]"
+    ],
+    "correlation_id": null,
+    "generated_by": "[agent/provider/version]"
+  }
+}
