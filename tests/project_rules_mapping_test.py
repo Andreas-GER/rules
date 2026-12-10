@@ -18,6 +18,8 @@ class MappingTests(unittest.TestCase):
         return json.dumps({"version":1,"mappings":{source:dest}})
     def test_explicit_mapping(self):
         self.assertEqual(load_mapping_document(self.mapping()), {"docs/ai/A.md":"docs/local/A.md"})
+    def test_boolean_is_not_a_valid_mapping_version(self):
+        with self.assertRaises(MappingError): load_mapping_document(json.dumps({"version": True, "mappings": {"docs/ai/A.md": "docs/local/A.md"}}))
     def test_duplicate_json_keys(self):
         raw = '{"version":1,"mappings":{"docs/ai/A.md":"docs/A.md","docs/ai/A.md":"docs/B.md"}}'
         with self.assertRaises(MappingError): load_mapping_document(raw)
