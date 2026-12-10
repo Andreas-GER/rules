@@ -1,0 +1,86 @@
+import importlib.util
+import json
+import sys
+import tempfile
+import unittest
+from argparse import Namespace
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+SCRIPT = ROOT / "scripts" / "sync-project-rules.py"
+SPEC = importlib.util.spec_from_file_location("sync_project_rules", SCRIPT)
+sync = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(sync)
+from project_rules_mapping_sync import run_mapped
+
+class MappedWorkflowTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        (self.root / "mapping.json").write_text(json.dumps({
+            "version": 1,
+            "mappings": {"docs/ai/MASTER.md": "handbook/AI.md"}
+        }), encoding="utf-8")
+        self.content = "# Canonical rules\\n"
+        self.writes = []
+        self.args = Namespace(mapping_file="mapping.json", timeout=3, apply=False)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def run_sync(self):
+        return run_mapped(
+            self.args, root=self.root, default_branch="main", commit_sha="a" * 40,
+            source_paths=["docs/ai/MASTER.md"], fetch_raw=lambda *_: self.content,
+            safe_destination=sync.safe_destination, atomic_write=self.write,
+            utc_now=lambda: "2026-01-01T00:00:00Z",
+            repository_url=sync.REPOSITORY_URL, lock_path=sync.LOCK_PATH.as_posix(),
+            snapshot_root=sync.SNAPSHOT_ROOT.as_posix(),
+            is_managed_source_path=sync.is_managed_source_path, sync_error=sync.SyncError,
+        )
+
+    def write(self, path, value):
+        self.writes.append(path)
+        sync.atomic_write(path, value)
+
+    def test_check_only_does_not_write(self):
+        self.assertEqual(self.run_sync(), 1)
+        self.assertEqual(self.writes, [])
+        self.assertFalse((self.root / "handbook/AI.md").exists())
+
+    def test_apply_writes_mapped_file_and_lock(self):
+        self.args.apply = True
+        self.assertEqual(self.run_sync(), 0)
+        target = self.root / "handbook/AI.md"
+        lock = json.loads((self.root / sync.LOCK_PATH).read_text(encoding="utf-8"))
+        self.assertEqual(target.read_text(encoding="utf-8"), self.content)
+        self.assertEqual(lock["snapshot"]["layout"], "mapped")
+        self.assertEqual(lock["snapshot"]["files"][0]["local_path"], "handbook/AI.md")
+        self.assertEqual(lock["snapshot"]["mapping_file"], "mapping.json")
+
+    def test_unmanaged_divergent_file_is_conflict_without_writes(self):
+        target = self.root / "handbook/AI.md"
+        target.parent.mkdir()
+        target.write_text("local edits", encoding="utf-8")
+        self.args.apply = True
+        self.assertEqual(self.run_sync(), 2)
+        self.assertEqual(target.read_text(encoding="utf-8"), "local edits")
+        self.assertEqual(self.writes, [])
+
+    def test_existing_identical_file_can_be_adopted(self):
+        target = self.root / "handbook/AI.md"
+        target.parent.mkdir()
+        target.write_text(self.content, encoding="utf-8")
+        self.args.apply = True
+        self.assertEqual(self.run_sync(), 0)
+
+    def test_mapping_rejects_missing_upstream_source(self):
+        (self.root / "mapping.json").write_text(json.dumps({
+            "version": 1, "mappings": {"docs/ai/MISSING.md": "handbook/MISSING.md"}
+        }), encoding="utf-8")
+        with self.assertRaises(sync.SyncError):
+            self.run_sync()
+
+if __name__ == "__main__":
+    unittest.main()
