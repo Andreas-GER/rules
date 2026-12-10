@@ -46,6 +46,7 @@ class LockSchemaTests(unittest.TestCase):
         self.validator = Draft202012Validator(SCHEMA)
 
     def test_legacy_snapshot_lock_without_layout_remains_valid(self):
+        # Legacy manifests intentionally omit snapshot.layout.
         lock = base_lock()
         self.assertEqual(list(self.validator.iter_errors(lock)), [])
 
