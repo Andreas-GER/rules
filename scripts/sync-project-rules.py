@@ -41,6 +41,8 @@ INCLUDE_PREFIXES = (
     "docs/testing/",
     "schemas/",
     "catalogue/",
+    "scripts/",
+    "tests/",
 )
 INCLUDE_EXACT = {"README.md"}
 USER_AGENT = "project-rules-sync/1.0"
