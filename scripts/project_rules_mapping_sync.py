@@ -43,7 +43,7 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
         except MappingError as exc:
             raise sync_error(str(exc)) from exc
     lock_file = safe_destination(root, lock_path)
-    if mapping_rel == lock_path or mapping_rel == "AGENTS.md":
+    if mapping_rel.casefold() == lock_path.casefold() or Path(mapping_rel).name.casefold() in {"agents.md", "gemini.md", "claude.md", "copilot-instructions.md"}:
         raise sync_error("Mapping file cannot be the lock manifest or root AGENTS.md.")
     destinations = list(mapping.values())
     for i, dest in enumerate(destinations):
@@ -51,9 +51,11 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
             folded, other_folded = dest.casefold(), other.casefold()
             if folded.startswith(other_folded + "/") or other_folded.startswith(folded + "/"):
                 raise sync_error(f"File/directory destination collision: {dest} and {other}")
-        if dest == mapping_rel or dest.startswith(mapping_rel + "/") or mapping_rel.startswith(dest + "/"):
+        folded_dest, folded_mapping = dest.casefold(), mapping_rel.casefold()
+        if folded_dest == folded_mapping or folded_dest.startswith(folded_mapping + "/") or folded_mapping.startswith(folded_dest + "/"):
             raise sync_error(f"Mapping file collides with mapped destination: {dest}")
-        if dest == lock_path or dest.startswith(lock_path + "/") or lock_path.startswith(dest + "/"):
+        folded_lock = lock_path.casefold()
+        if folded_dest == folded_lock or folded_dest.startswith(folded_lock + "/") or folded_lock.startswith(folded_dest + "/"):
             raise sync_error(f"Mapped destination collides with lock manifest: {dest}")
 
     # Existing lock formats remain readable: absent layout means legacy snapshot mode.
