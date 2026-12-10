@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "rules_source": {
+    "repository": "https://github.com/Andreas-GER/rules",
+    "default_branch_at_adoption": "[OBSERVED DEFAULT BRANCH]",
+    "commit": "[IMMUTABLE 40-CHARACTER COMMIT SHA]",
+    "adopted_at": "[YYYY-MM-DDTHH:MM:SSZ]"
+  },
+  "snapshot": {
+    "path": "docs/project-rules/UNIVERSAL/",
+    "managed": true,
+    "files": [
+      {
+        "source_path": "AGENTS.md",
+        "local_path": "docs/project-rules/UNIVERSAL/AGENTS.md"
+      },
+      {
+        "source_path": "docs/ai/MASTER-GOVERNANCE-FOR-AI-ASSISTED-SOFTWARE-PROJECTS.md",
+        "local_path": "docs/project-rules/UNIVERSAL/MASTER-GOVERNANCE-FOR-AI-ASSISTED-SOFTWARE-PROJECTS.md"
+      },
+      {
+        "source_path": "docs/ai/UNIVERSAL-AI-AGENT-OPERATING-RULES.md",
+        "local_path": "docs/project-rules/UNIVERSAL/UNIVERSAL-AI-AGENT-OPERATING-RULES.md"
+      },
+      {
+        "source_path": "docs/ai/UNIVERSAL-SOFTWARE-PROJECT-STANDARDS.md",
+        "local_path": "docs/project-rules/UNIVERSAL/UNIVERSAL-SOFTWARE-PROJECT-STANDARDS.md"
+      },
+      {
+        "source_path": "docs/ai/UNIVERSAL-PROJECT-AND-PRODUCT-LIFECYCLE-STANDARD.md",
+        "local_path": "docs/project-rules/UNIVERSAL/UNIVERSAL-PROJECT-AND-PRODUCT-LIFECYCLE-STANDARD.md"
+      },
+      {
+        "source_path": "docs/ai/UNIVERSAL-SOFTWARE-QUALITY-AND-ACCEPTANCE-CATALOGUE.md",
+        "local_path": "docs/project-rules/UNIVERSAL/UNIVERSAL-SOFTWARE-QUALITY-AND-ACCEPTANCE-CATALOGUE.md"
+      }
+    ]
+  },
+  "update_policy": {
+    "review_required": true,
+    "auto_merge": false,
+    "overwrite_project_instructions": false,
+    "overwrite_local_modifications": false
+  }
+}
