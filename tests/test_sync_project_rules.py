@@ -82,6 +82,24 @@ class RulesSyncTests(unittest.TestCase):
         self.assertEqual(lock["rules_source"]["adopted_at"], "2026-01-02T03:04:05Z")
         self.assertNotEqual(lock["rules_source"]["updated_at"], "2026-01-02T03:04:05Z")
 
+
+    def test_generated_lock_matches_manifest_contract(self):
+        lock = sync.build_lock(
+            "main",
+            "a" * 40,
+            [{
+                "source_path": "README.md",
+                "local_path": "docs/project-rules/UNIVERSAL/README.md",
+                "sha256": "b" * 64
+            }],
+            None
+        )
+        self.assertEqual(set(lock), {"schema_version", "rules_source", "snapshot", "update_policy"})
+        self.assertEqual(lock["rules_source"]["commit"], "a" * 40)
+        self.assertEqual(lock["snapshot"]["files"][0]["sha256"], "b" * 64)
+        self.assertFalse(lock["update_policy"]["auto_merge"])
+        self.assertFalse(lock["update_policy"]["overwrite_local_modifications"])
+
     def test_lock_index_rejects_incomplete_entries(self):
         with self.assertRaises(sync.SyncError):
             sync.old_file_index({"snapshot": {"files": [{"source_path": "README.md"}]}})
