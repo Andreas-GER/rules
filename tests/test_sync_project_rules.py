@@ -1,0 +1,76 @@
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import sync_project_rules as sync
+
+
+class RulesSyncTests(unittest.TestCase):
+    def test_selects_only_documented_source_roots(self):
+        self.assertTrue(sync.is_managed_source_path("README.md"))
+        self.assertTrue(sync.is_managed_source_path("docs/ai/MASTER.md"))
+        self.assertTrue(sync.is_managed_source_path("schemas/example.json"))
+        self.assertFalse(sync.is_managed_source_path("AGENTS.md"))
+        self.assertFalse(sync.is_managed_source_path(".github/workflows/release.yml"))
+
+    def test_rejects_path_traversal_and_absolute_paths(self):
+        for candidate in ("../outside.txt", "/etc/passwd", "docs/../../secret", r"docs\secret"):
+            with self.subTest(candidate=candidate):
+                with self.assertRaises(sync.SyncError):
+                    sync.safe_relative_path(candidate)
+
+    def test_classifies_new_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "new.md"
+            self.assertEqual(sync.classify_local_file(path, "abc", None), "ADD")
+
+    def test_classifies_unchanged_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "managed.md"
+            path.write_text("same", encoding="utf-8")
+            digest = sync.sha256_text("same")
+            self.assertEqual(sync.classify_local_file(path, digest, {"sha256": digest}), "SAME")
+
+    def test_updates_only_when_local_file_matches_last_managed_hash(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "managed.md"
+            path.write_text("old canonical", encoding="utf-8")
+            old_digest = sync.sha256_text("old canonical")
+            new_digest = sync.sha256_text("new canonical")
+            self.assertEqual(sync.classify_local_file(path, new_digest, {"sha256": old_digest}), "UPDATE")
+
+    def test_refuses_to_overwrite_local_modification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "managed.md"
+            path.write_text("user edit", encoding="utf-8")
+            old_digest = sync.sha256_text("old canonical")
+            new_digest = sync.sha256_text("new canonical")
+            self.assertEqual(sync.classify_local_file(path, new_digest, {"sha256": old_digest}), "CONFLICT")
+
+    def test_lock_preserves_original_adoption_timestamp_for_same_revision(self):
+        old = {
+            "rules_source": {
+                "commit": "a" * 40,
+                "adopted_at": "2026-01-02T03:04:05Z",
+                "updated_at": "2026-01-03T03:04:05Z"
+            }
+        }
+        lock = sync.build_lock("main", "a" * 40, [], old)
+        self.assertEqual(lock["rules_source"]["adopted_at"], "2026-01-02T03:04:05Z")
+        self.assertEqual(lock["rules_source"]["updated_at"], "2026-01-03T03:04:05Z")
+
+    def test_new_revision_advances_update_timestamp_but_preserves_adoption(self):
+        old = {"rules_source": {"commit": "a" * 40, "adopted_at": "2026-01-02T03:04:05Z"}}
+        lock = sync.build_lock("main", "b" * 40, [], old)
+        self.assertEqual(lock["rules_source"]["adopted_at"], "2026-01-02T03:04:05Z")
+        self.assertNotEqual(lock["rules_source"]["updated_at"], "2026-01-02T03:04:05Z")
+
+    def test_lock_index_rejects_incomplete_entries(self):
+        with self.assertRaises(sync.SyncError):
+            sync.old_file_index({"snapshot": {"files": [{"source_path": "README.md"}]}})
+
+
+if __name__ == "__main__":
+    unittest.main()
