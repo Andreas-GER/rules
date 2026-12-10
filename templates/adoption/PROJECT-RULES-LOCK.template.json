@@ -8,33 +8,22 @@
   },
   "snapshot": {
     "path": "docs/project-rules/UNIVERSAL/",
+    "preserve_source_directory_structure": true,
     "managed": true,
-    "files": [
-      {
-        "source_path": "AGENTS.md",
-        "local_path": "docs/project-rules/UNIVERSAL/AGENTS.md"
-      },
-      {
-        "source_path": "docs/ai/MASTER-GOVERNANCE-FOR-AI-ASSISTED-SOFTWARE-PROJECTS.md",
-        "local_path": "docs/project-rules/UNIVERSAL/MASTER-GOVERNANCE-FOR-AI-ASSISTED-SOFTWARE-PROJECTS.md"
-      },
-      {
-        "source_path": "docs/ai/UNIVERSAL-AI-AGENT-OPERATING-RULES.md",
-        "local_path": "docs/project-rules/UNIVERSAL/UNIVERSAL-AI-AGENT-OPERATING-RULES.md"
-      },
-      {
-        "source_path": "docs/ai/UNIVERSAL-SOFTWARE-PROJECT-STANDARDS.md",
-        "local_path": "docs/project-rules/UNIVERSAL/UNIVERSAL-SOFTWARE-PROJECT-STANDARDS.md"
-      },
-      {
-        "source_path": "docs/ai/UNIVERSAL-PROJECT-AND-PRODUCT-LIFECYCLE-STANDARD.md",
-        "local_path": "docs/project-rules/UNIVERSAL/UNIVERSAL-PROJECT-AND-PRODUCT-LIFECYCLE-STANDARD.md"
-      },
-      {
-        "source_path": "docs/ai/UNIVERSAL-SOFTWARE-QUALITY-AND-ACCEPTANCE-CATALOGUE.md",
-        "local_path": "docs/project-rules/UNIVERSAL/UNIVERSAL-SOFTWARE-QUALITY-AND-ACCEPTANCE-CATALOGUE.md"
-      }
-    ]
+    "include_paths": [
+      "README.md",
+      "docs/ai/",
+      "docs/governance/",
+      "docs/architecture/",
+      "docs/testing/",
+      "schemas/",
+      "catalogue/"
+    ],
+    "excluded_paths": [
+      "AGENTS.md"
+    ],
+    "files": [],
+    "integrity": "Populate files with every copied source_path, matching local_path and SHA-256 after download."
   },
   "update_policy": {
     "review_required": true,
