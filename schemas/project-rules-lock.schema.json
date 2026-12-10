@@ -67,7 +67,7 @@
           "const": "docs/project-rules/UNIVERSAL/"
         },
         "preserve_source_directory_structure": {
-          "const": true
+          "type": "boolean"
         },
         "managed": {
           "const": true
@@ -112,8 +112,87 @@
               }
             }
           }
+        },
+        "layout": {
+          "enum": [
+            "snapshot",
+            "mapped"
+          ],
+          "description": "Absent in legacy 1.0.0 snapshot locks; mapped opts into explicit destinations."
+        },
+        "mapping_file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mapping_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "legacy_snapshot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source_commit", "path", "files", "preserved_at"],
+          "properties": {
+            "source_commit": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "path": {
+              "const": "docs/project-rules/UNIVERSAL/"
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["source_path", "local_path", "sha256"],
+                "properties": {
+                  "source_path": {"type": "string", "minLength": 1},
+                  "local_path": {"type": "string", "minLength": 1},
+                  "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+                }
+              }
+            },
+            "preserved_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "layout": {
+                "const": "mapped"
+              }
+            },
+            "required": [
+              "layout"
+            ]
+          },
+          "then": {
+            "required": [
+              "layout",
+              "mapping_file",
+              "mapping_sha256"
+            ],
+            "properties": {
+              "preserve_source_directory_structure": {
+                "const": false
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "preserve_source_directory_structure": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
     },
     "update_policy": {
       "type": "object",
