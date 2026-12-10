@@ -63,5 +63,7 @@ The initial baseline consolidates the reusable, cross-project standards develope
 - **Pinned source revision:** [Lock manifest template](templates/adoption/PROJECT-RULES-LOCK.template.json)
 - **Project-specific additions and exceptions:** [Overrides template](templates/adoption/OVERRIDES.template.md)
 - **Local snapshot README:** [README template](templates/adoption/PROJECT-RULES-README.template.md)
+- **Bootstrap/update CLI:** [sync-project-rules.py](scripts/sync-project-rules.py)
+- **CLI unit tests:** [test_sync_project_rules.py](tests/test_sync_project_rules.py)
 
 Use a pinned local snapshot for projects that need agents to work reliably offline. Never overwrite an existing project's root instructions or local modifications during an update. See the adoption guide for the full process.
