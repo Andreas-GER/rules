@@ -20,7 +20,7 @@ class RulesSyncTests(unittest.TestCase):
         self.assertFalse(sync.is_managed_source_path(".github/workflows/release.yml"))
 
     def test_rejects_path_traversal_and_absolute_paths(self):
-        for candidate in ("../outside.txt", "/etc/passwd", "docs/../../secret", r"docs\secret"):
+        for candidate in ("../outside.txt", "/etc/passwd", "docs/../../secret", r"docs\secret", ".", "C:/outside.txt"):
             with self.subTest(candidate=candidate):
                 with self.assertRaises(sync.SyncError):
                     sync.safe_relative_path(candidate)
