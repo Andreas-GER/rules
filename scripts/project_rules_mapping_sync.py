@@ -33,9 +33,6 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
         raise sync_error(f"Cannot load mapping file safely: {exc}") from exc
 
     source_set = set(source_paths)
-    unknown = sorted(set(mapping) - source_set)
-    if unknown:
-        raise sync_error("Mapping references source files absent from selected rules revision: " + ", ".join(unknown))
     try:
         mapping_rel = mapping_path.relative_to(root.resolve()).as_posix()
     except ValueError as exc:
@@ -107,12 +104,17 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
             previous_destinations.add(local)
             previous[src] = item
 
+    unknown = sorted(source for source in mapping if source not in source_set and source not in previous)
+    if unknown:
+        raise sync_error("Mapping references source files absent from this revision and previous lock: " + ", ".join(unknown))
+    active_mapping = {source: destination for source, destination in mapping.items() if source in source_set}
+
     mapping_digest = hashlib.sha256(mapping_text.encode("utf-8")).hexdigest()
     fetched: dict[str, str] = {}
     entries: list[dict[str, str]] = []
     changes: list[tuple[str, str, str]] = []
     conflicts: list[str] = []
-    for source, destination_rel in sorted(mapping.items()):
+    for source, destination_rel in sorted(active_mapping.items()):
         destination = checked_destination(destination_rel)
         content = fetch_raw(source, commit_sha, args.timeout)
         digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
@@ -180,7 +182,7 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
     for state, source, dest in changes:
         action = {"ADOPT": "ADOPT", "SAME": "OK", "UPDATE": "UPDATE"}[state]
         print(f"{action:6} {source} -> {dest}")
-    stale = sorted(set(previous) - set(mapping))
+    stale = sorted(set(previous) - set(active_mapping))
     if stale:
         print("STALE MAPPINGS — retained; review manually (nothing is deleted):")
         for source in stale:
