@@ -1,10 +1,12 @@
-import sys
+import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import sync_project_rules as sync
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "sync-project-rules.py"
+SPEC = importlib.util.spec_from_file_location("sync_project_rules", SCRIPT)
+sync = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(sync)
 
 
 class RulesSyncTests(unittest.TestCase):
