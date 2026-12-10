@@ -81,6 +81,7 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
 
     previous: dict[str, dict[str, str]] = {}
     previous_destinations: set[str] = set()
+    previous_folded_destinations: set[str] = set()
     if old_lock and old_lock.get("snapshot", {}).get("layout") == "mapped":
         old_files = old_lock["snapshot"].get("files")
         if not isinstance(old_files, list):
@@ -99,19 +100,32 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
                 validate_relative_path(local, label="locked destination path")
             except MappingError as exc:
                 raise sync_error(f"Unsafe previous lock entry: {src}: {exc}") from exc
-            if local in previous_destinations:
-                raise sync_error(f"Duplicate destination in previous mapped lock: {local}")
+            if local in previous_destinations or local.casefold() in previous_folded_destinations:
+                raise sync_error(f"Duplicate or case-insensitive duplicate destination in previous mapped lock: {local}")
             for other in previous_destinations:
                 folded, other_folded = local.casefold(), other.casefold()
                 if folded.startswith(other_folded + "/") or other_folded.startswith(folded + "/"):
                     raise sync_error(f"File/directory collision in previous mapped lock: {local} and {other}")
             previous_destinations.add(local)
+            previous_folded_destinations.add(local.casefold())
             previous[src] = item
 
     unknown = sorted(source for source in mapping if source not in source_set and source not in previous)
     if unknown:
         raise sync_error("Mapping references source files absent from this revision and previous lock: " + ", ".join(unknown))
     active_mapping = {source: destination for source, destination in mapping.items() if source in source_set}
+    stale_sources = set(previous) - set(active_mapping)
+    for active_source, active_destination in active_mapping.items():
+        active_folded = active_destination.casefold()
+        for stale_source in stale_sources:
+            stale_destination = previous[stale_source]["local_path"]
+            stale_folded = stale_destination.casefold()
+            if (active_folded == stale_folded or active_folded.startswith(stale_folded + "/")
+                    or stale_folded.startswith(active_folded + "/")):
+                raise sync_error(
+                    f"Active mapping {active_source} -> {active_destination} collides with "
+                    f"retained stale mapping {stale_source} -> {stale_destination}."
+                )
 
     mapping_digest = hashlib.sha256(mapping_text.encode("utf-8")).hexdigest()
     previous_mapping_digest = old_lock.get("snapshot", {}).get("mapping_sha256") if old_lock else None
