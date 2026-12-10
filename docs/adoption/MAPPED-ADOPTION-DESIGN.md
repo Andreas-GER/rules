@@ -1,6 +1,6 @@
 # Explicit mapped adoption – implementation design
 
-**Status:** Draft integrated implementation; verification pending  
+**Status:** Integrated implementation; automated verification passed; maintainer review pending  
 **Issue:** [#4](https://github.com/Andreas-GER/rules/issues/4)  
 **Compatibility:** Existing pinned-snapshot mode remains the default and is not changed by this foundation.
 
@@ -26,12 +26,10 @@ The opt-in mapping file is UTF-8 JSON, version 1, with a `mappings` object. Each
 
 ## Current implementation boundary
 
-The current feature branch connects the mapping validator to the existing synchronizer CLI through `--mapping-file`, adds mapped-mode lock metadata, preserves legacy snapshot locks (an absent `snapshot.layout` is interpreted as `snapshot`), and adds workflow-level tests. The default snapshot flow remains unchanged. This is still a draft until the complete offline test suite and schema validation have actually been executed.
+The current feature branch connects the mapping validator to the existing synchronizer CLI through `--mapping-file`, adds mapped-mode lock metadata, preserves legacy snapshot locks (an absent `snapshot.layout` is interpreted as `snapshot`), and adds workflow-level and schema-compatibility tests. The default snapshot flow remains unchanged. GitHub Actions run #20 passed the full test suite and JSON Schema compatibility tests on Python 3.10, 3.11 and 3.12. The PR remains Draft pending independent maintainer review.
 
 ## Required follow-up
 
-1. Execute `python -m unittest discover -s tests -v` on Python 3.10+ and fix any failures.
-2. Validate the lock schema against both a legacy snapshot fixture and a mapped lock fixture.
-3. Add/verify regression coverage for repeated mapped updates, local edits, mapping changes, stale entries and symlink destinations.
-4. Review the complete PR diff for compatibility and path-safety issues before requesting maintainer review.
-5. Keep this PR in draft and Issue #4 open until test and schema-validation evidence is recorded.
+1. Independent maintainer review of the complete PR diff, especially filesystem path handling and mapped-lock migration behavior.
+2. Confirm the implementation against a real adopter repository using check-only mode first.
+3. Keep this PR in Draft and Issue #4 open until review findings are resolved and the maintainer explicitly approves the change.
