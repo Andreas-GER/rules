@@ -21,7 +21,9 @@
       "docs/architecture/",
       "docs/testing/",
       "schemas/",
-      "catalogue/"
+      "catalogue/",
+      "scripts/",
+      "tests/"
     ],
     "excluded_paths": [
       "AGENTS.md"
