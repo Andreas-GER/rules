@@ -65,6 +65,26 @@ class LockSchemaTests(unittest.TestCase):
         })
         self.assertEqual(list(self.validator.iter_errors(lock)), [])
 
+    def test_mapped_lock_can_preserve_legacy_snapshot_inventory(self):
+        lock = base_lock()
+        lock["snapshot"].update({
+            "preserve_source_directory_structure": False,
+            "layout": "mapped",
+            "mapping_file": "project-rules-map.json",
+            "mapping_sha256": HASH,
+            "legacy_snapshot": {
+                "source_commit": COMMIT,
+                "path": "docs/project-rules/UNIVERSAL/",
+                "files": [{
+                    "source_path": "docs/ai/OLD.md",
+                    "local_path": "docs/project-rules/UNIVERSAL/docs/ai/OLD.md",
+                    "sha256": HASH
+                }],
+                "preserved_at": "2026-01-02T00:00:00Z"
+            }
+        })
+        self.assertEqual(list(self.validator.iter_errors(lock)), [])
+
     def test_mapped_lock_requires_mapping_metadata(self):
         lock = base_lock()
         lock["snapshot"].update({
