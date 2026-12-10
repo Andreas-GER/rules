@@ -10,6 +10,7 @@ class MappingError(ValueError):
 PROTECTED_PATHS = {"docs/project-rules/PROJECT-RULES-LOCK.json",
                    "docs/project-rules/README.md", "docs/project-rules/OVERRIDES.md"}
 PROTECTED_BASENAMES = {"agents.md", "gemini.md", "claude.md", "copilot-instructions.md"}
+WINDOWS_RESERVED_NAMES = {"con", "prn", "aux", "nul", *(f"com{i}" for i in range(1, 10)), *(f"lpt{i}" for i in range(1, 10))}
 
 def validate_relative_path(value: Any, *, label: str) -> str:
     if not isinstance(value, str) or not value or "\\" in value or "\x00" in value or ":" in value:
@@ -18,6 +19,12 @@ def validate_relative_path(value: Any, *, label: str) -> str:
     path = PurePosixPath(value)
     if path.is_absolute() or not path.parts or any(p in ("", ".", "..") for p in raw_parts):
         raise MappingError(f"unsafe {label}: {value!r}")
+    for part in path.parts:
+        if any(ord(char) < 32 for char in part) or part.endswith((" ", ".")):
+            raise MappingError(f"unsafe {label} component: {part!r}")
+        device_stem = part.split(".", 1)[0].rstrip(" .").casefold()
+        if device_stem in WINDOWS_RESERVED_NAMES:
+            raise MappingError(f"reserved Windows device name in {label}: {part!r}")
     return path.as_posix()
 
 def load_mapping_document(raw: str) -> dict[str, str]:
