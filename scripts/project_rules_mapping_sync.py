@@ -153,6 +153,11 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
             print("  - " + item)
         return 2
 
+    # Keep removed upstream entries in the lock so retained local files remain
+    # traceable and can be reviewed again on later runs. Never prune them here.
+    stale = sorted(set(previous) - set(active_mapping))
+    entries.extend(previous[source] for source in stale)
+
     now = utc_now()
     old_source = (old_lock or {}).get("rules_source", {})
     same_revision = old_source.get("commit") == commit_sha
@@ -190,7 +195,6 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
     for state, source, dest in changes:
         action = {"ADOPT": "ADOPT", "SAME": "OK", "UPDATE": "UPDATE"}[state]
         print(f"{action:6} {source} -> {dest}")
-    stale = sorted(set(previous) - set(active_mapping))
     if stale:
         print("STALE MAPPINGS — retained; review manually (nothing is deleted):")
         for source in stale:
