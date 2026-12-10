@@ -127,6 +127,37 @@
         "mapping_sha256": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
+        },
+        "legacy_snapshot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source_commit", "path", "files", "preserved_at"],
+          "properties": {
+            "source_commit": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "path": {
+              "const": "docs/project-rules/UNIVERSAL/"
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["source_path", "local_path", "sha256"],
+                "properties": {
+                  "source_path": {"type": "string", "minLength": 1},
+                  "local_path": {"type": "string", "minLength": 1},
+                  "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+                }
+              }
+            },
+            "preserved_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
         }
       },
       "allOf": [
