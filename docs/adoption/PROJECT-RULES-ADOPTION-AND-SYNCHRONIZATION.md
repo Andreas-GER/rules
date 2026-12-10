@@ -60,7 +60,7 @@ For an existing repository, never replace its `AGENTS.md` wholesale. Review it, 
 
 ## 5. Universal content versus project overrides
 
-- Files in `UNIVERSAL/` are managed copies of canonical files. Do not edit them to solve a project-specific need.
+- Files in `UNIVERSAL/` are managed copies of canonical files. Preserve the source directory structure under this folder so relative links continue to work. Do not edit them to solve a project-specific need.
 - Put local additions in `OVERRIDES.md` or separate project-specific instruction files.
 - A project may strengthen universal requirements or add domain-specific controls.
 - A project MUST NOT silently weaken a universal security, privacy, integrity, safety or quality requirement.
@@ -79,7 +79,7 @@ Every adopted snapshot MUST record:
 
 The default branch can change name. Discover it from repository metadata at each update; never hardcode `main` as a permanent assumption. Resolve the current default branch to a commit SHA and copy from that immutable SHA.
 
-The lock file is evidence of what the project adopted, not an assertion that it is current. Do not silently advance it.
+Copy the canonical README and the relevant source folders with their original directory structure; do not flatten filenames. Populate the lock manifest with the exact copied-file inventory and SHA-256 hashes. Exclude the canonical repository's root `AGENTS.md` from the nested snapshot because its relative links assume the rules repository root; use the project-specific adoption template for the project's root `AGENTS.md`.\n\nThe lock file is evidence of what the project adopted, not an assertion that it is current. Do not silently advance it.
 
 ## 7. Update workflow
 
