@@ -34,6 +34,8 @@ BOOTSTRAP_FILES = {
 }
 INCLUDE_PREFIXES = (
     "docs/ai/",
+    "docs/adoption/",
+    "templates/adoption/",
     "docs/governance/",
     "docs/architecture/",
     "docs/testing/",
@@ -258,6 +260,8 @@ def build_lock(
 
 
 def run(args: argparse.Namespace) -> int:
+    if args.timeout <= 0:
+        raise SyncError("--timeout must be a positive number of seconds.")
     root = Path(args.project_root).expanduser().resolve()
     if not root.is_dir():
         raise SyncError(f"Project root does not exist or is not a directory: {root}")
