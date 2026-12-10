@@ -75,6 +75,14 @@ class MappedWorkflowTests(unittest.TestCase):
         self.args.apply = True
         self.assertEqual(self.run_sync(), 0)
 
+    def test_managed_update_applies_when_local_hash_is_unchanged(self):
+        self.args.apply = True
+        self.assertEqual(self.run_sync(), 0)
+        self.content = "# Updated canonical rules\\n"
+        self.assertEqual(self.run_sync(), 0)
+        target = self.root / "handbook/AI.md"
+        self.assertEqual(target.read_text(encoding="utf-8"), self.content)
+
     def test_mapping_rejects_missing_upstream_source(self):
         (self.root / "mapping.json").write_text(json.dumps({
             "version": 1, "mappings": {"docs/ai/MISSING.md": "handbook/MISSING.md"}
