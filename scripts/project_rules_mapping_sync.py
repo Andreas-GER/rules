@@ -36,7 +36,10 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
     unknown = sorted(set(mapping) - source_set)
     if unknown:
         raise sync_error("Mapping references source files absent from selected rules revision: " + ", ".join(unknown))
-    mapping_rel = mapping_path.relative_to(root.resolve()).as_posix()
+    try:
+        mapping_rel = mapping_path.relative_to(root.resolve()).as_posix()
+    except ValueError as exc:
+        raise sync_error("Mapping file must be inside the project root.") from exc
     def checked_destination(relative: str) -> Path:
         try:
             return resolve_destination(root, relative)
