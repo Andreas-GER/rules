@@ -82,4 +82,4 @@ The synchronizer's default remains the pinned snapshot layout. To keep canonical
 }
 ```
 
-Run `python scripts/sync-project-rules.py --mapping-file project-rules-map.json` for check-only output, then add `--apply` only after reviewing the plan. The mapped lock records the mapping-file path and hash plus each source/local path and content hash. Existing divergent files and post-adoption local edits are conflicts; stale files are retained. The feature remains under review until its offline tests and schema checks are executed.
+Run `python scripts/sync-project-rules.py --mapping-file project-rules-map.json` for check-only output, then add `--apply` only after reviewing the plan. The mapped lock records the mapping-file path and hash plus each source/local path and content hash. Existing divergent files and post-adoption local edits are conflicts; stale files are retained. The feature's automated test and lock-schema compatibility checks pass on Python 3.10, 3.11 and 3.12; it remains a Draft pending independent maintainer review.
