@@ -11,7 +11,7 @@ PROTECTED_PATHS = {"AGENTS.md", "docs/project-rules/PROJECT-RULES-LOCK.json",
                    "docs/project-rules/README.md", "docs/project-rules/OVERRIDES.md"}
 
 def validate_relative_path(value: Any, *, label: str) -> str:
-    if not isinstance(value, str) or not value or "\\\\" in value or "\\x00" in value or ":" in value:
+    if not isinstance(value, str) or not value or "\\" in value or "\x00" in value or ":" in value:
         raise MappingError(f"unsafe {label}: {value!r}")
     path = PurePosixPath(value)
     if path.is_absolute() or not path.parts or any(p in ("", ".", "..") for p in path.parts):
