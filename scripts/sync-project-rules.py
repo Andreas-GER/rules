@@ -163,6 +163,18 @@ def load_lock(root: Path) -> dict[str, Any] | None:
     return data
 
 
+def classify_local_file(local_file: Path, new_digest: str, old_entry: dict[str, Any] | None) -> str:
+    """Return ADD, SAME, UPDATE or CONFLICT without modifying the file."""
+    if not local_file.exists():
+        return "ADD"
+    current_digest = sha256_text(local_file.read_text(encoding="utf-8"))
+    if current_digest == new_digest:
+        return "SAME"
+    if old_entry is not None and current_digest == old_entry.get("sha256"):
+        return "UPDATE"
+    return "CONFLICT"
+
+
 def old_file_index(lock: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
     if not lock:
         return {}
@@ -204,6 +216,8 @@ def build_lock(
 ) -> dict[str, Any]:
     now = utc_now()
     old_source = (old_lock or {}).get("rules_source", {})
+    same_revision = old_source.get("commit") == commit_sha
+    updated_at = old_source.get("updated_at", old_source.get("adopted_at", now)) if same_revision else now
     return {
         "schema_version": "1.0.0",
         "rules_source": {
@@ -211,7 +225,7 @@ def build_lock(
             "default_branch_at_adoption": default_branch,
             "commit": commit_sha,
             "adopted_at": old_source.get("adopted_at", now),
-            "updated_at": now,
+            "updated_at": updated_at,
         },
         "snapshot": {
             "path": SNAPSHOT_ROOT.as_posix() + "/",
@@ -250,17 +264,15 @@ def run(args: argparse.Namespace) -> int:
         local_file = safe_destination(root, local_rel)
         old_entry = previous.get(source_path)
 
-        if local_file.exists():
-            current_digest = sha256_text(local_file.read_text(encoding="utf-8"))
-            if current_digest != digest:
-                if old_entry is None or current_digest != old_entry.get("sha256"):
-                    conflicts.append(f"{local_rel} (local file differs from its last managed version)")
-                else:
-                    changes.append(f"UPDATE {local_rel}")
-            else:
-                changes.append(f"OK     {local_rel}")
-        else:
+        classification = classify_local_file(local_file, digest, old_entry)
+        if classification == "CONFLICT":
+            conflicts.append(f"{local_rel} (local file differs from its last managed version)")
+        elif classification == "UPDATE":
+            changes.append(f"UPDATE {local_rel}")
+        elif classification == "ADD":
             changes.append(f"ADD    {local_rel}")
+        else:
+            changes.append(f"OK     {local_rel}")
 
         fetched[source_path] = content
         file_entries.append({
@@ -302,9 +314,12 @@ def run(args: argparse.Namespace) -> int:
         for source_path in removed_upstream:
             print(f"  - {(SNAPSHOT_ROOT / safe_relative_path(source_path)).as_posix()}")
 
+    lock_missing = not safe_destination(root, LOCK_PATH.as_posix()).exists()
+    if lock_missing:
+        print(f"LOCK   {LOCK_PATH.as_posix()} (not yet installed)")
     if not args.apply:
         print("\nCHECK ONLY: no files were written. Re-run with --apply to install/update the snapshot.")
-        return 1 if any(line.startswith(("ADD ", "UPDATE ")) for line in changes) or bootstrap or removed_upstream else 0
+        return 1 if lock_missing or any(line.startswith(("ADD ", "UPDATE ")) for line in changes) or bootstrap or removed_upstream else 0
 
     # Write only after the entire source snapshot has been fetched and conflict-checked.
     for source_path, content in fetched.items():
