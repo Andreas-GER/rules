@@ -110,6 +110,9 @@ class MappedWorkflowTests(unittest.TestCase):
         self.args.apply = True
         self.assertEqual(self.run_sync(source_paths=[]), 0)
         self.assertTrue(target.exists())
+        lock = json.loads((self.root / sync.LOCK_PATH).read_text(encoding="utf-8"))
+        self.assertEqual(lock["snapshot"]["files"][0]["source_path"], "docs/ai/MASTER.md")
+        self.assertEqual(lock["snapshot"]["files"][0]["local_path"], "handbook/AI.md")
 
     def test_mapping_rejects_missing_upstream_source(self):
         (self.root / "mapping.json").write_text(json.dumps({
