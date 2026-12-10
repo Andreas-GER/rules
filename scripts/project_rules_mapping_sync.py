@@ -65,7 +65,7 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
             old_lock = json.loads(lock_file.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
             raise sync_error(f"Cannot read existing lock file: {exc}") from exc
-        if not isinstance(old_lock, dict) or old_lock.get("rules_source", {}).get("repository") != repository_url:
+        if not isinstance(old_lock, dict) or not isinstance(old_lock.get("rules_source"), dict) or old_lock["rules_source"].get("repository") != repository_url:
             raise sync_error("Existing lock is invalid or belongs to another rules repository.")
         snapshot = old_lock.get("snapshot")
         if not isinstance(snapshot, dict):
@@ -81,7 +81,10 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
 
     previous: dict[str, dict[str, str]] = {}
     if old_lock and old_lock.get("snapshot", {}).get("layout") == "mapped":
-        for item in old_lock["snapshot"].get("files", []):
+        old_files = old_lock["snapshot"].get("files")
+        if not isinstance(old_files, list):
+            raise sync_error("Existing mapped lock has no valid files list.")
+        for item in old_files:
             if not isinstance(item, dict):
                 raise sync_error("Existing mapped lock contains an invalid file entry.")
             src, local, digest = item.get("source_path"), item.get("local_path"), item.get("sha256")
