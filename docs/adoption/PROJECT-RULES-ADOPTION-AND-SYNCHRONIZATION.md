@@ -148,10 +148,14 @@ Run from the project directory:
 
 ```powershell
 # Check the current project snapshot; this is read-only.
+# When using a separate checkout of the rules repository:
 python <PATH-TO-RULES-CHECKOUT>/scripts/sync-project-rules.py --project-root .
 
-# Apply the proposed snapshot only after reviewing the check output.
-python <PATH-TO-RULES-CHECKOUT>/scripts/sync-project-rules.py --project-root . --apply
+# When using the updater included in an adopted project snapshot:
+python docs/project-rules/UNIVERSAL/scripts/sync-project-rules.py --project-root .
+
+# Apply the proposed snapshot only after reviewing the check output:
+python docs/project-rules/UNIVERSAL/scripts/sync-project-rules.py --project-root . --apply
 ```
 
 The script discovers the rules repository's actual default branch, resolves it to an immutable commit SHA, downloads the selected source folders while preserving directory structure, and writes the lock manifest with SHA-256 hashes. It creates `AGENTS.md`, the local snapshot README and overrides template only when those files do not already exist.
@@ -167,7 +171,11 @@ Safety behavior:
 To run the offline unit tests from a checkout of this repository:
 
 ```powershell
+# From a checkout of the rules repository:
 python -m unittest discover -s tests -p "test_sync_project_rules.py"
+
+# From a project with the pinned snapshot:
+python -m unittest discover -s docs/project-rules/UNIVERSAL/tests -p "test_sync_project_rules.py"
 ```
 
 The script is a local helper, not a privileged GitHub Action. It uses read-only public repository access and requires the user or project agent to review and commit the resulting project changes.
