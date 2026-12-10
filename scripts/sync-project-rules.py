@@ -239,6 +239,27 @@ def atomic_write(path: Path, content: str) -> None:
         raise
 
 
+def retain_removed_entries(
+    file_entries: list[dict[str, str]],
+    previous: dict[str, dict[str, Any]],
+    removed_upstream: list[str],
+) -> list[dict[str, str]]:
+    """Keep locally retained files in the lock so stale provenance survives future updates."""
+    retained = list(file_entries)
+    present = {entry["source_path"] for entry in retained}
+    for source_path in removed_upstream:
+        if source_path in present:
+            continue
+        old_entry = previous.get(source_path)
+        if old_entry is not None:
+            retained.append({
+                "source_path": source_path,
+                "local_path": old_entry["local_path"],
+                "sha256": old_entry["sha256"],
+            })
+    return retained
+
+
 def build_lock(
     default_branch: str,
     commit_sha: str,
@@ -333,6 +354,9 @@ def run(args: argparse.Namespace) -> int:
         print("Reconcile local edits manually, then rerun. The script never overwrites local modifications.")
         return 2
 
+    # Removed upstream files are deliberately retained locally; keep their last managed
+    # hashes in the inventory so later runs continue to recognize and report them.
+    file_entries = retain_removed_entries(file_entries, previous, removed_upstream)
     lock = build_lock(default_branch, commit_sha, file_entries, old_lock)
     lock_content = json.dumps(lock, ensure_ascii=False, indent=2) + "\n"
 
