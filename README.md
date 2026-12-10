@@ -67,3 +67,19 @@ The initial baseline consolidates the reusable, cross-project standards develope
 - **CLI unit tests:** [test_sync_project_rules.py](tests/test_sync_project_rules.py)
 
 Use a pinned local snapshot for projects that need agents to work reliably offline. Never overwrite an existing project's root instructions or local modifications during an update. See the adoption guide for the full process.
+
+
+### Explicit mapped adoption (opt-in)
+
+The synchronizer's default remains the pinned snapshot layout. To keep canonical documents at established project paths, create a UTF-8 JSON mapping file:
+
+```json
+{
+  "version": 1,
+  "mappings": {
+    "docs/ai/UNIVERSAL-SOFTWARE-PROJECT-STANDARDS.md": "docs/engineering/UNIVERSAL-SOFTWARE-PROJECT-STANDARDS.md"
+  }
+}
+```
+
+Run `python scripts/sync-project-rules.py --mapping-file project-rules-map.json` for check-only output, then add `--apply` only after reviewing the plan. The mapped lock records the mapping-file path and hash plus each source/local path and content hash. Existing divergent files and post-adoption local edits are conflicts; stale files are retained. The feature remains under review until its offline tests and schema checks are executed.
