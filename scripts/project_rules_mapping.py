@@ -20,8 +20,17 @@ def validate_relative_path(value: Any, *, label: str) -> str:
     return path.as_posix()
 
 def load_mapping_document(raw: str) -> dict[str, str]:
-    try: doc = json.loads(raw)
-    except json.JSONDecodeError as exc: raise MappingError(f"invalid mapping JSON: {exc}") from exc
+    def reject_duplicate_keys(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise MappingError(f"duplicate JSON key: {key}")
+            result[key] = value
+        return result
+    try:
+        doc = json.loads(raw, object_pairs_hook=reject_duplicate_keys)
+    except (json.JSONDecodeError, MappingError) as exc:
+        raise MappingError(f"invalid mapping JSON: {exc}") from exc
     if not isinstance(doc, dict) or set(doc) != {"version", "mappings"} or doc["version"] != 1:
         raise MappingError("mapping document must contain version 1 and mappings only")
     if not isinstance(doc["mappings"], dict) or not doc["mappings"]:
