@@ -167,9 +167,12 @@ def load_lock(root: Path) -> dict[str, Any] | None:
     source = data.get("rules_source", {})
     if not isinstance(source, dict):
         raise SyncError("Existing lock file has invalid rules_source metadata.")
+    snapshot = data.get("snapshot")
+    if not isinstance(snapshot, dict):
+        raise SyncError("Existing lock file has invalid snapshot metadata.")
     if source.get("repository") != REPOSITORY_URL:
         raise SyncError("Existing lock file points to a different rules repository.")
-    if data.get("snapshot", {}).get("path") != SNAPSHOT_ROOT.as_posix() + "/":
+    if snapshot.get("path") != SNAPSHOT_ROOT.as_posix() + "/":
         raise SyncError("Existing lock file uses an unexpected snapshot path.")
     commit = source.get("commit")
     if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
