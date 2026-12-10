@@ -29,10 +29,10 @@ class MappedWorkflowTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def run_sync(self):
+    def run_sync(self, source_paths=None):
         return run_mapped(
             self.args, root=self.root, default_branch="main", commit_sha="a" * 40,
-            source_paths=["docs/ai/MASTER.md"], fetch_raw=lambda *_: self.content,
+            source_paths=source_paths if source_paths is not None else ["docs/ai/MASTER.md"], fetch_raw=lambda *_: self.content,
             safe_destination=sync.safe_destination, atomic_write=self.write,
             utc_now=lambda: "2026-01-01T00:00:00Z",
             repository_url=sync.REPOSITORY_URL, lock_path=sync.LOCK_PATH.as_posix(),
@@ -82,6 +82,34 @@ class MappedWorkflowTests(unittest.TestCase):
         self.assertEqual(self.run_sync(), 0)
         target = self.root / "handbook/AI.md"
         self.assertEqual(target.read_text(encoding="utf-8"), self.content)
+
+    def test_post_adoption_local_edit_is_never_overwritten(self):
+        self.args.apply = True
+        self.assertEqual(self.run_sync(), 0)
+        target = self.root / "handbook/AI.md"
+        target.write_text("my local edit", encoding="utf-8")
+        self.assertEqual(self.run_sync(), 2)
+        self.assertEqual(target.read_text(encoding="utf-8"), "my local edit")
+
+    def test_mapping_file_hash_drift_is_reported_in_check_only(self):
+        self.args.apply = True
+        self.assertEqual(self.run_sync(), 0)
+        (self.root / "mapping.json").write_text(json.dumps({
+            "version": 1, "mappings": {"docs/ai/MASTER.md": "handbook/AI.md"}
+        }, indent=2), encoding="utf-8")
+        self.args.apply = False
+        self.assertEqual(self.run_sync(), 1)
+
+    def test_removed_upstream_source_is_reported_and_retained(self):
+        self.args.apply = True
+        self.assertEqual(self.run_sync(), 0)
+        target = self.root / "handbook/AI.md"
+        self.assertTrue(target.exists())
+        self.args.apply = False
+        self.assertEqual(self.run_sync(source_paths=[]), 1)
+        self.args.apply = True
+        self.assertEqual(self.run_sync(source_paths=[]), 0)
+        self.assertTrue(target.exists())
 
     def test_mapping_rejects_missing_upstream_source(self):
         (self.root / "mapping.json").write_text(json.dumps({
