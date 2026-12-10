@@ -114,6 +114,50 @@ class MappedWorkflowTests(unittest.TestCase):
         self.assertEqual(lock["snapshot"]["files"][0]["source_path"], "docs/ai/MASTER.md")
         self.assertEqual(lock["snapshot"]["files"][0]["local_path"], "handbook/AI.md")
 
+    def test_snapshot_to_mapped_migration_preserves_legacy_inventory_across_updates(self):
+        legacy_entry = {
+            "source_path": "docs/ai/RETIRED.md",
+            "local_path": "docs/project-rules/UNIVERSAL/docs/ai/RETIRED.md",
+            "sha256": "c" * 64,
+        }
+        old_lock = {
+            "schema_version": "1.0.0",
+            "rules_source": {
+                "repository": sync.REPOSITORY_URL,
+                "commit": "d" * 40,
+                "default_branch_at_adoption": "main",
+                "default_branch_at_last_update": "main",
+                "adopted_at": "2026-01-01T00:00:00Z",
+                "updated_at": "2026-01-01T00:00:00Z",
+            },
+            "snapshot": {
+                "path": "docs/project-rules/UNIVERSAL/",
+                "preserve_source_directory_structure": True,
+                "managed": True,
+                "include_paths": ["docs/ai/"],
+                "excluded_paths": ["AGENTS.md"],
+                "files": [legacy_entry],
+            },
+            "update_policy": {
+                "review_required": True, "auto_merge": False,
+                "overwrite_project_instructions": False, "overwrite_local_modifications": False,
+            },
+        }
+        lock_path = self.root / sync.LOCK_PATH
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        lock_path.write_text(json.dumps(old_lock), encoding="utf-8")
+
+        self.args.apply = True
+        self.assertEqual(self.run_sync(), 0)
+        first = json.loads(lock_path.read_text(encoding="utf-8"))
+        self.assertEqual(first["snapshot"]["legacy_snapshot"]["source_commit"], "d" * 40)
+        self.assertEqual(first["snapshot"]["legacy_snapshot"]["files"], [legacy_entry])
+
+        self.content = "# Updated canonical rules\\n"
+        self.assertEqual(self.run_sync(), 0)
+        second = json.loads(lock_path.read_text(encoding="utf-8"))
+        self.assertEqual(second["snapshot"]["legacy_snapshot"], first["snapshot"]["legacy_snapshot"])
+
     def write_previous_lock(self, entries):
         lock = {
             "schema_version": "1.0.0",
