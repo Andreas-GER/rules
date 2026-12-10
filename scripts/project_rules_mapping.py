@@ -55,9 +55,12 @@ def validate_source_scope(mappings: dict[str, str], is_managed_source_path) -> N
 def resolve_destination(root: Path, relative: str) -> Path:
     safe = validate_relative_path(relative, label="destination path")
     base, target = root.resolve(), root.resolve()
-    for part in PurePosixPath(safe).parts:
+    parts = PurePosixPath(safe).parts
+    for index, part in enumerate(parts):
         target = target / part
         if target.is_symlink(): raise MappingError(f"refusing symlinked destination: {safe}")
+        if index < len(parts) - 1 and target.exists() and not target.is_dir():
+            raise MappingError(f"destination parent is not a directory: {safe}")
     resolved = target.resolve()
     try: resolved.relative_to(base)
     except ValueError as exc: raise MappingError(f"destination escapes project root: {safe}") from exc
