@@ -1,6 +1,6 @@
 # Explicit mapped adoption – implementation design
 
-**Status:** Integrated implementation; automated verification passed; maintainer review pending  
+**Status:** Integrated implementation; automated verification passed on the current PR head; independent maintainer review pending  
 **Issue:** [#4](https://github.com/Andreas-GER/rules/issues/4)  
 **Compatibility:** Existing pinned-snapshot mode remains the default and is not changed by this foundation.
 
@@ -26,7 +26,11 @@ The opt-in mapping file is UTF-8 JSON, version 1, with a `mappings` object. Each
 
 ## Current implementation boundary
 
-The current feature branch connects the mapping validator to the existing synchronizer CLI through `--mapping-file`, adds mapped-mode lock metadata, preserves legacy snapshot locks (an absent `snapshot.layout` is interpreted as `snapshot`), and adds workflow-level and schema-compatibility tests. The default snapshot flow remains unchanged. GitHub Actions run #25 passed the full test suite and JSON Schema compatibility tests on Python 3.10, 3.11 and 3.12. A follow-up change preserves stale mapped entries in the lock manifest; its validation run is tracked separately in the pull request. The PR remains Draft pending independent maintainer review.
+The current feature branch connects the mapping validator to the existing synchronizer CLI through `--mapping-file`, adds mapped-mode lock metadata, preserves legacy snapshot locks (an absent `snapshot.layout` is interpreted as `snapshot`), and adds workflow-level and schema-compatibility tests. The default snapshot flow remains unchanged. GitHub Actions run [#41](https://github.com/Andreas-GER/rules/actions/runs/48610680781) passed the complete test suite and JSON Schema compatibility tests on Python 3.10, 3.11 and 3.12 for PR head `9fbf0af222192e340eb49cfc2ef5de435ccee388`. Regression tests include stale-lock retention, Windows path ambiguities, case-insensitive previous-lock destinations and active/stale destination collisions. The PR remains Draft pending independent maintainer review.
+
+## Filesystem threat model
+
+Destination validation rejects existing symlink components and confirms that resolved paths remain inside the project root. Writes use temporary files and atomic replacement. These checks reduce accidental traversal and symlink-following risks, but they are not a complete defense against a hostile process that can concurrently mutate the adopter's filesystem between validation and write (a time-of-check/time-of-use race). The current CLI assumes the project workspace is not being actively manipulated by an untrusted local actor during synchronization. Environments requiring protection against that stronger threat model should use directory-descriptor-relative operations and no-follow flags, or run synchronization in an isolated workspace; this hardening is not claimed by the current implementation.
 
 ## Required follow-up
 
