@@ -7,8 +7,9 @@ from typing import Any
 class MappingError(ValueError):
     """Unsafe or ambiguous adoption mapping."""
 
-PROTECTED_PATHS = {"AGENTS.md", "docs/project-rules/PROJECT-RULES-LOCK.json",
+PROTECTED_PATHS = {"docs/project-rules/PROJECT-RULES-LOCK.json",
                    "docs/project-rules/README.md", "docs/project-rules/OVERRIDES.md"}
+PROTECTED_BASENAMES = {"agents.md", "gemini.md", "claude.md", "copilot-instructions.md"}
 
 def validate_relative_path(value: Any, *, label: str) -> str:
     if not isinstance(value, str) or not value or "\\" in value or "\x00" in value or ":" in value:
@@ -39,8 +40,12 @@ def load_mapping_document(raw: str) -> dict[str, str]:
     for source, destination in doc["mappings"].items():
         source = validate_relative_path(source, label="source path")
         destination = validate_relative_path(destination, label="destination path")
-        if destination in destinations: raise MappingError(f"duplicate destination: {destination}")
-        if destination in PROTECTED_PATHS: raise MappingError(f"protected destination: {destination}")
+        folded = destination.casefold()
+        if folded in {item.casefold() for item in destinations}: raise MappingError(f"duplicate destination (case-insensitive): {destination}")
+        if any(part.casefold() in PROTECTED_BASENAMES for part in PurePosixPath(destination).parts):
+            raise MappingError(f"protected project instruction destination: {destination}")
+        if any(destination == protected or destination.startswith(protected + "/") for protected in PROTECTED_PATHS):
+            raise MappingError(f"protected destination: {destination}")
         if destination.startswith("docs/project-rules/UNIVERSAL/"):
             raise MappingError("mapped mode cannot target the snapshot directory")
         result[source] = destination
