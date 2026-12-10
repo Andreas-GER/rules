@@ -9,7 +9,7 @@
 This repository adopts the provider-neutral standards maintained at:
 https://github.com/Andreas-GER/rules
 
-The project's pinned local snapshot is in `docs/project-rules/UNIVERSAL/`. Its exact source revision and copied files are recorded in `docs/project-rules/PROJECT-RULES-LOCK.json`. Project-specific additions and approved exceptions are recorded in `docs/project-rules/OVERRIDES.md`.
+The project's pinned local snapshot is in `docs/project-rules/UNIVERSAL/`, with the original source directory structure preserved. Its exact source revision and copied file inventory are recorded in `docs/project-rules/PROJECT-RULES-LOCK.json`. Project-specific additions and approved exceptions are recorded in `docs/project-rules/OVERRIDES.md`.
 
 Before material work, read:
 1. This file and the project README.
