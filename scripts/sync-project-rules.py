@@ -65,7 +65,7 @@ def safe_relative_path(path: str) -> PurePosixPath:
     if not path or "\\" in path or "\x00" in path:
         raise SyncError(f"Unsafe source path: {path!r}")
     candidate = PurePosixPath(path)
-    if candidate.is_absolute() or any(part in ("", ".", "..") for part in candidate.parts):
+    if candidate.is_absolute() or not candidate.parts or any(part in ("", ".", "..") for part in candidate.parts):
         raise SyncError(f"Unsafe source path: {path!r}")
     return candidate
 
@@ -154,7 +154,12 @@ def load_lock(root: Path) -> dict[str, Any] | None:
         data = json.loads(lock_file.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise SyncError(f"Cannot read existing lock file {lock_file}: {exc}") from exc
-    commit = data.get("rules_source", {}).get("commit")
+    source = data.get("rules_source", {})
+    if source.get("repository") != REPOSITORY_URL:
+        raise SyncError("Existing lock file points to a different rules repository.")
+    if data.get("snapshot", {}).get("path") != SNAPSHOT_ROOT.as_posix() + "/":
+        raise SyncError("Existing lock file uses an unexpected snapshot path.")
+    commit = source.get("commit")
     if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise SyncError("Existing lock file has no valid immutable 40-character source commit.")
     files = data.get("snapshot", {}).get("files")
@@ -187,8 +192,14 @@ def old_file_index(lock: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
         digest = item.get("sha256")
         if not all(isinstance(v, str) and v for v in (source_path, local_path, digest)):
             raise SyncError("Existing lock file entries must contain source_path, local_path and sha256.")
+        if not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise SyncError(f"Invalid SHA-256 digest in lock file for {source_path}.")
         safe_relative_path(source_path)
-        safe_relative_path(local_path)
+        expected_local = (SNAPSHOT_ROOT / safe_relative_path(source_path)).as_posix()
+        if local_path != expected_local or not is_managed_source_path(source_path):
+            raise SyncError(f"Unexpected managed path in lock file: {local_path}")
+        if source_path in result:
+            raise SyncError(f"Duplicate source path in lock file: {source_path}")
         result[source_path] = item
     return result
 
@@ -218,11 +229,13 @@ def build_lock(
     old_source = (old_lock or {}).get("rules_source", {})
     same_revision = old_source.get("commit") == commit_sha
     updated_at = old_source.get("updated_at", old_source.get("adopted_at", now)) if same_revision else now
+    adopted_branch = old_source.get("default_branch_at_adoption", default_branch)
     return {
         "schema_version": "1.0.0",
         "rules_source": {
             "repository": REPOSITORY_URL,
-            "default_branch_at_adoption": default_branch,
+            "default_branch_at_adoption": adopted_branch,
+            "default_branch_at_last_update": default_branch,
             "commit": commit_sha,
             "adopted_at": old_source.get("adopted_at", now),
             "updated_at": updated_at,
