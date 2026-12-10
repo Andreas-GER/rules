@@ -25,6 +25,14 @@ class RulesSyncTests(unittest.TestCase):
                 with self.assertRaises(sync.SyncError):
                     sync.safe_relative_path(candidate)
 
+
+    def test_refuses_symlinked_destination(self):
+        with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as outside:
+            root = Path(directory)
+            (root / "docs").symlink_to(Path(outside), target_is_directory=True)
+            with self.assertRaises(sync.SyncError):
+                sync.safe_destination(root, "docs/project-rules/file.md")
+
     def test_classifies_new_file(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "new.md"
