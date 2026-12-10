@@ -28,8 +28,7 @@
     "excluded_paths": [
       "AGENTS.md"
     ],
-    "files": [],
-    "integrity": "Populate files with every copied source_path, matching local_path and SHA-256 after download."
+    "files": []
   },
   "update_policy": {
     "review_required": true,
