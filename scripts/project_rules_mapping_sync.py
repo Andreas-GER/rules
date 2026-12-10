@@ -8,7 +8,7 @@ from typing import Any, Callable
 
 from project_rules_mapping import (
     MappingError, classify_adoption, load_mapping_document,
-    resolve_destination, validate_source_scope,
+    resolve_destination, validate_relative_path, validate_source_scope,
 )
 
 def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
@@ -80,6 +80,7 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
             print("NOTICE: converting an existing snapshot lock to mapped mode; no snapshot files will be deleted.")
 
     previous: dict[str, dict[str, str]] = {}
+    previous_destinations: set[str] = set()
     if old_lock and old_lock.get("snapshot", {}).get("layout") == "mapped":
         old_files = old_lock["snapshot"].get("files")
         if not isinstance(old_files, list):
@@ -92,6 +93,18 @@ def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
                 raise sync_error("Existing mapped lock entry is incomplete.")
             if src in previous or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
                 raise sync_error(f"Invalid or duplicate previous lock entry: {src}")
+            try:
+                validate_relative_path(src, label="locked source path")
+                validate_source_scope({src: local}, is_managed_source_path)
+                validate_relative_path(local, label="locked destination path")
+            except MappingError as exc:
+                raise sync_error(f"Unsafe previous lock entry: {src}: {exc}") from exc
+            if local in previous_destinations:
+                raise sync_error(f"Duplicate destination in previous mapped lock: {local}")
+            for other in previous_destinations:
+                if local.startswith(other + "/") or other.startswith(local + "/"):
+                    raise sync_error(f"File/directory collision in previous mapped lock: {local} and {other}")
+            previous_destinations.add(local)
             previous[src] = item
 
     mapping_digest = hashlib.sha256(mapping_text.encode("utf-8")).hexdigest()
