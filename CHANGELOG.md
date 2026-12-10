@@ -19,3 +19,6 @@ All notable changes to this repository are recorded here.
 - Documented immutable commit pinning, conflict handling, reviewable updates and safeguards against overwriting project instructions.
 - Documented compatibility with manually synchronized Google AI Studio/GitHub workflows.
 - Added a repeatable update checklist; automatic merging and direct writes to project default branches are explicitly disallowed.
+- Added the local snapshot README template and indexed all adoption assets in the machine-readable knowledge catalogue.
+- Preserved canonical directory paths in snapshots so relative references remain valid; excluded the root rules-repository AGENTS.md from nested copies.
+- Updated the catalogue schema to explicitly permit the existing optional `updated_at` metadata field.
