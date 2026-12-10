@@ -64,10 +64,11 @@
       ],
       "properties": {
         "path": {
-          "const": "docs/project-rules/UNIVERSAL/"
+          "type": "string",
+          "minLength": 1
         },
         "preserve_source_directory_structure": {
-          "const": true
+          "type": "boolean"
         },
         "managed": {
           "const": true
@@ -112,6 +113,21 @@
               }
             }
           }
+        },
+        "layout": {
+          "enum": [
+            "snapshot",
+            "mapped"
+          ],
+          "description": "Absent in legacy 1.0.0 snapshot locks; mapped opts into explicit destinations."
+        },
+        "mapping_file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mapping_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
         }
       }
     },
