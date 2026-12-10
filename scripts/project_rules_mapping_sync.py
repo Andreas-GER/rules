@@ -1,0 +1,175 @@
+"""End-to-end mapped synchronization; all validation precedes writes."""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Any, Callable
+
+from project_rules_mapping import (
+    MappingError, classify_adoption, load_mapping_document,
+    resolve_destination, validate_source_scope,
+)
+
+def run_mapped(args: Any, *, root: Path, default_branch: str, commit_sha: str,
+               source_paths: list[str], fetch_raw: Callable[[str, str, int], str],
+               safe_destination: Callable[[Path, str], Path],
+               atomic_write: Callable[[Path, str], None],
+               utc_now: Callable[[], str], repository_url: str,
+               lock_path: str, snapshot_root: str, is_managed_source_path: Callable[[str], bool],
+               sync_error: type[Exception]) -> int:
+    mapping_path = Path(args.mapping_file).expanduser()
+    if not mapping_path.is_absolute():
+        mapping_path = root / mapping_path
+    try:
+        mapping_path = mapping_path.resolve(strict=True)
+        mapping_path.relative_to(root.resolve())
+        mapping_text = mapping_path.read_text(encoding="utf-8")
+        mapping = load_mapping_document(mapping_text)
+        validate_source_scope(mapping, is_managed_source_path)
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        raise sync_error(f"Cannot load mapping file safely: {exc}") from exc
+
+    source_set = set(source_paths)
+    unknown = sorted(set(mapping) - source_set)
+    if unknown:
+        raise sync_error("Mapping references source files absent from selected rules revision: " + ", ".join(unknown))
+    mapping_rel = mapping_path.relative_to(root.resolve()).as_posix()
+    lock_file = safe_destination(root, lock_path)
+    if mapping_rel == lock_path or mapping_rel == "AGENTS.md":
+        raise sync_error("Mapping file cannot be the lock manifest or root AGENTS.md.")
+    destinations = list(mapping.values())
+    for i, dest in enumerate(destinations):
+        for other in destinations[i + 1:]:
+            if dest.startswith(other + "/") or other.startswith(dest + "/"):
+                raise sync_error(f"File/directory destination collision: {dest} and {other}")
+        if dest == mapping_rel or dest.startswith(mapping_rel + "/") or mapping_rel.startswith(dest + "/"):
+            raise sync_error(f"Mapping file collides with mapped destination: {dest}")
+        if dest == lock_path or dest.startswith(lock_path + "/") or lock_path.startswith(dest + "/"):
+            raise sync_error(f"Mapped destination collides with lock manifest: {dest}")
+
+    # Existing lock formats remain readable: absent layout means legacy snapshot mode.
+    old_lock = None
+    if lock_file.exists():
+        try:
+            old_lock = json.loads(lock_file.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise sync_error(f"Cannot read existing lock file: {exc}") from exc
+        if not isinstance(old_lock, dict) or old_lock.get("rules_source", {}).get("repository") != repository_url:
+            raise sync_error("Existing lock is invalid or belongs to another rules repository.")
+        snapshot = old_lock.get("snapshot")
+        if not isinstance(snapshot, dict):
+            raise sync_error("Existing lock has no valid snapshot metadata.")
+        layout = snapshot.get("layout", "snapshot")
+        if layout not in ("snapshot", "mapped"):
+            raise sync_error(f"Unsupported existing lock layout: {layout}")
+        if layout == "mapped":
+            if snapshot.get("mapping_file") != mapping_rel:
+                raise sync_error("Mapping file path differs from the path recorded in the existing lock.")
+        else:
+            print("NOTICE: converting an existing snapshot lock to mapped mode; no snapshot files will be deleted.")
+
+    previous: dict[str, dict[str, str]] = {}
+    if old_lock and old_lock.get("snapshot", {}).get("layout") == "mapped":
+        for item in old_lock["snapshot"].get("files", []):
+            if not isinstance(item, dict):
+                raise sync_error("Existing mapped lock contains an invalid file entry.")
+            src, local, digest = item.get("source_path"), item.get("local_path"), item.get("sha256")
+            if not all(isinstance(v, str) and v for v in (src, local, digest)):
+                raise sync_error("Existing mapped lock entry is incomplete.")
+            if src in previous or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+                raise sync_error(f"Invalid or duplicate previous lock entry: {src}")
+            previous[src] = item
+
+    mapping_digest = hashlib.sha256(mapping_text.encode("utf-8")).hexdigest()
+    fetched: dict[str, str] = {}
+    entries: list[dict[str, str]] = []
+    changes: list[tuple[str, str, str]] = []
+    conflicts: list[str] = []
+    for source, destination_rel in sorted(mapping.items()):
+        destination = resolve_destination(root, destination_rel)
+        content = fetch_raw(source, commit_sha, args.timeout)
+        digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
+        current = None
+        if destination.exists():
+            if not destination.is_file():
+                conflicts.append(f"{destination_rel} (destination is not a regular file)")
+                continue
+            try:
+                current = destination.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                conflicts.append(f"{destination_rel} (cannot read as UTF-8 text)")
+                continue
+        old = previous.get(source)
+        previous_hash = old.get("sha256") if old and old.get("local_path") == destination_rel else None
+        state = classify_adoption(current, content, previous_hash, lambda value: hashlib.sha256(value.encode("utf-8")).hexdigest())
+        if old and old.get("local_path") != destination_rel:
+            conflicts.append(f"{source} (destination changed from {old.get('local_path')} to {destination_rel}; manual migration required)")
+            continue
+        if state == "CONFLICT":
+            conflicts.append(f"{destination_rel} (local file differs from upstream and its previous managed hash)")
+        else:
+            changes.append((state, source, destination_rel))
+            fetched[destination_rel] = content
+            entries.append({"source_path": source, "local_path": destination_rel, "sha256": digest})
+
+    if conflicts:
+        print("CONFLICTS — no files were written:")
+        for item in conflicts:
+            print("  - " + item)
+        return 2
+
+    now = utc_now()
+    old_source = (old_lock or {}).get("rules_source", {})
+    same_revision = old_source.get("commit") == commit_sha
+    lock = {
+        "schema_version": "1.0.0",
+        "rules_source": {
+            "repository": repository_url,
+            "default_branch_at_adoption": old_source.get("default_branch_at_adoption", default_branch),
+            "default_branch_at_last_update": default_branch,
+            "commit": commit_sha,
+            "adopted_at": old_source.get("adopted_at", now),
+            "updated_at": old_source.get("updated_at", old_source.get("adopted_at", now)) if same_revision else now,
+        },
+        "snapshot": {
+            "path": snapshot_root + "/",
+            "preserve_source_directory_structure": False,
+            "managed": True,
+            "layout": "mapped",
+            "mapping_file": mapping_rel,
+            "mapping_sha256": mapping_digest,
+            "include_paths": ["README.md", "docs/ai/", "docs/adoption/", "templates/adoption/", "docs/governance/", "docs/architecture/", "docs/testing/", "schemas/", "catalogue/", "scripts/", "tests/"],
+            "excluded_paths": ["AGENTS.md"],
+            "files": entries,
+        },
+        "update_policy": {
+            "review_required": True, "auto_merge": False,
+            "overwrite_project_instructions": False, "overwrite_local_modifications": False,
+        },
+    }
+
+    print(f"Rules source: {repository_url}\nDefault branch observed: {default_branch}\nPinned commit: {commit_sha}")
+    print(f"Mapping: {mapping_rel} (SHA-256 {mapping_digest})")
+    for state, source, dest in changes:
+        action = {"ADOPT": "ADOPT", "SAME": "OK", "UPDATE": "UPDATE"}[state]
+        print(f"{action:6} {source} -> {dest}")
+    stale = sorted(set(previous) - set(mapping))
+    if stale:
+        print("STALE MAPPINGS — retained; review manually (nothing is deleted):")
+        for source in stale:
+            print(f"  - {source} -> {previous[source]['local_path']}")
+    if not args.apply:
+        print("\nCHECK ONLY: no files were written. Re-run with --apply to apply mapped changes.")
+        return 1 if any(s != "SAME" for s, _, _ in changes) or stale or not lock_file.exists() else 0
+
+    # Stage content and validate every destination before the first write.
+    for dest in fetched:
+        resolve_destination(root, dest)
+    for dest, content in fetched.items():
+        target = resolve_destination(root, dest)
+        if not target.exists() or hashlib.sha256(target.read_text(encoding="utf-8").encode("utf-8")).hexdigest() != hashlib.sha256(content.encode("utf-8")).hexdigest():
+            atomic_write(target, content)
+    atomic_write(lock_file, json.dumps(lock, ensure_ascii=False, indent=2) + "\n")
+    print("\nAPPLIED: mapped files and lock manifest written. No files were deleted; no Git commit, push, merge or deployment was performed.")
+    return 0
