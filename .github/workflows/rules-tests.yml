@@ -10,6 +10,7 @@ on:
   push:
     branches:
       - main
+      - feature/safe-mapped-adoption
     paths:
       - "scripts/**"
       - "tests/**"
