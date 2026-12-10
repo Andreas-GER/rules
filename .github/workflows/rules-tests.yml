@@ -35,7 +35,8 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install schema validation dependency
-        run: python -m pip install jsonschema\n      - name: Run unit, workflow and schema tests
+        run: python -m pip install jsonschema
+      - name: Run unit, workflow and schema tests
         run: python -m unittest discover -s tests -v
       - name: Validate lock schema JSON
         run: python -m json.tool schemas/project-rules-lock.schema.json > /dev/null
