@@ -13,6 +13,8 @@ class RulesSyncTests(unittest.TestCase):
     def test_selects_only_documented_source_roots(self):
         self.assertTrue(sync.is_managed_source_path("README.md"))
         self.assertTrue(sync.is_managed_source_path("docs/ai/MASTER.md"))
+        self.assertTrue(sync.is_managed_source_path("docs/adoption/GUIDE.md"))
+        self.assertTrue(sync.is_managed_source_path("templates/adoption/AGENTS.md"))
         self.assertTrue(sync.is_managed_source_path("schemas/example.json"))
         self.assertFalse(sync.is_managed_source_path("AGENTS.md"))
         self.assertFalse(sync.is_managed_source_path(".github/workflows/release.yml"))
