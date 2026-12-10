@@ -18,6 +18,9 @@ class MappingTests(unittest.TestCase):
         return json.dumps({"version":1,"mappings":{source:dest}})
     def test_explicit_mapping(self):
         self.assertEqual(load_mapping_document(self.mapping()), {"docs/ai/A.md":"docs/local/A.md"})
+    def test_duplicate_json_keys(self):
+        raw = '{"version":1,"mappings":{"docs/ai/A.md":"docs/A.md","docs/ai/A.md":"docs/B.md"}}'
+        with self.assertRaises(MappingError): load_mapping_document(raw)
     def test_duplicate_destination(self):
         raw=json.dumps({"version":1,"mappings":{"docs/ai/A.md":"docs/local/A.md","docs/ai/B.md":"docs/local/A.md"}})
         with self.assertRaises(MappingError): load_mapping_document(raw)
@@ -29,6 +32,11 @@ class MappingTests(unittest.TestCase):
             with self.subTest(d=d), self.assertRaises(MappingError): load_mapping_document(self.mapping(dest=d))
     def test_rejects_unknown_scope(self):
         with self.assertRaises(MappingError): validate_source_scope({"private/a":"docs/a"},lambda _:False)
+    def test_rejects_file_as_parent(self):
+        with tempfile.TemporaryDirectory() as root:
+            p = Path(root)
+            (p / "blocked").write_text("file", encoding="utf-8")
+            with self.assertRaises(MappingError): resolve_destination(p, "blocked/child.md")
     def test_rejects_symlink(self):
         with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as outside:
             p=Path(root)
